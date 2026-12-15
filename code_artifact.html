@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>พี่ก้อง | ห้องเรียนพิเศษวิทย์-คณิต-คอมพิวเตอร์ (เตรียมวิศวะ)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js (3D WebGL Portfolio & 3D IoT Hardware Workbench) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Tone.js (Procedural Mechanical, Electronic, Wheel & Fire Sound Effects) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <!-- Google Fonts: Prompt, Chakra Petch (Tech/Engineering), JetBrains Mono (Code), Mali (Artist Finale) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=JetBrains+Mono:wght@400;600;700&family=Mali:wght@600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        tech: ['Chakra Petch', 'Prompt', 'sans-serif'],
+                        sans: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        artist: ['Mali', 'Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        maroon: {
+                            950: '#160508',
+                            900: '#2A080E',
+                            800: '#4A0D18',
+                            700: '#6E1323',
+                            600: '#8F192E',
+                            500: '#B5223C',
+                            400: '#DC435D',
+                            200: '#F8B4C0',
+                            100: '#FDE8EC',
+                        },
+                        frost: {
+                            50: '#F8FAFC',
+                            100: '#F1F5F9',
+                            200: '#E2E8F0',
+                            300: '#BAE6FD',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ==========================================================================
+           1. CORE DESIGN TOKENS & CRIMSON WINTER ATMOSPHERE
+           ========================================================================== */
+        :root {
+            --maroon-deep: #180509;
+            --maroon-core: #7A1123;
+            --maroon-bright: #C8233C;
+            --ice-blue: #BAE6FD;
+            --snow-white: #FFF9FA;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--maroon-deep);
+            color: var(--snow-white);
+            font-family: 'Prompt', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            background-image:
+                radial-gradient(circle at 15% 12%, rgba(181, 34, 60, 0.35) 0%, transparent 45%),
+                radial-gradient(circle at 85% 28%, rgba(186, 230, 253, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 50% 65%, rgba(110, 19, 35, 0.38) 0%, transparent 55%);
+        }
+
+        /* ==========================================================================
+           2. WINTER SNOWFALL CANVAS OVERLAY (SUBTLE & ATMOSPHERIC)
+           ========================================================================== */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 45;
+        }
+
+        /* ==========================================================================
+           3. CUSTOM STEAMING COFFEE CUP CURSOR & SCROLL TRACKER
+           ========================================================================== */
+        @media (pointer: fine) {
+            body.coffee-cursor-enabled,
+            body.coffee-cursor-enabled a,
+            body.coffee-cursor-enabled button,
+            body.coffee-cursor-enabled label,
+            body.coffee-cursor-enabled input {
+                cursor: none !important;
+            }
+        }
+
+        #coffee-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 48px;
+            height: 54px;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-18px, -28px);
+            transition: transform 0.08s ease-out;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+        }
+
+        @media (pointer: coarse) {
+            #coffee-cursor {
+                display: none !important;
+            }
+        }
+
+        @keyframes steamWisp1 {
+            0%   { opacity: 0; transform: translateY(4px) translateX(0px) scale(0.8); }
+            45%  { opacity: 0.85; transform: translateY(-6px) translateX(-3px) scale(1); }
+            100% { opacity: 0; transform: translateY(-16px) translateX(3px) scale(1.25); }
+        }
+
+        @keyframes steamWisp2 {
+            0%   { opacity: 0; transform: translateY(4px) translateX(0px) scale(0.8); }
+            45%  { opacity: 0.8; transform: translateY(-7px) translateX(3px) scale(1.05); }
+            100% { opacity: 0; transform: translateY(-18px) translateX(-2px) scale(1.3); }
+        }
+
+        .steam-path-1 { animation: steamWisp1 2.1s ease-in-out infinite; }
+        .steam-path-2 { animation: steamWisp2 2.4s ease-in-out 0.7s infinite; }
+        .steam-path-3 { animation: steamWisp1 1.9s ease-in-out 1.3s infinite; }
+
+        /* Extra steam intensity when user is actively scrolling */
+        body.is-scrolling .steam-path-1,
+        body.is-scrolling .steam-path-2,
+        body.is-scrolling .steam-path-3 {
+            animation-duration: 0.9s;
+        }
+
+        /* ==========================================================================
+           4. FOUR DISTINCT SCROLL REVEAL MOTION CHOREOGRAPHIES
+           ========================================================================== */
+        /* Motion Type 1: Fade In-Out (Fades in on enter, fades out smoothly when leaving viewport) */
+        [data-motion="fade-io"] {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+        [data-motion="fade-io"].motion-active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Motion Type 2: 3D Origami Perspective Flip */
+        .perspective-stage {
+            perspective: 1400px;
+        }
+        [data-motion="flip-3d"] {
+            opacity: 0;
+            transform-origin: top center;
+            transform: rotateX(-52deg) rotateY(12deg) translateY(50px) scale(0.92);
+            transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 0.7s ease;
+            will-change: transform, opacity;
+        }
+        [data-motion="flip-3d"].motion-active {
+            opacity: 1;
+            transform: rotateX(0deg) rotateY(0deg) translateY(0) scale(1);
+        }
+
+        /* Motion Type 3: Kinetic Elastic Spring Pop */
+        [data-motion="elastic-pop"] {
+            opacity: 0;
+            transform: scale(0.68) rotate(-5deg) translateY(40px);
+            transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        opacity 0.55s ease;
+            will-change: transform, opacity;
+        }
+        [data-motion="elastic-pop"].motion-active {
+            opacity: 1;
+            transform: scale(1) rotate(0deg) translateY(0);
+        }
+
+        /* Motion Type 4: Cyber-Curtain Diagonal Clip-Path Wipe */
+        [data-motion="curtain-wipe"] {
+            opacity: 0.15;
+            clip-path: polygon(0 0, 0 0, 0 100%, 0% 100%);
+            transform: translateX(-24px);
+            transition: clip-path 1.05s cubic-bezier(0.77, 0, 0.175, 1),
+                        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.6s ease;
+            will-change: clip-path, transform, opacity;
+        }
+        [data-motion="curtain-wipe"].motion-active {
+            opacity: 1;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            transform: translateX(0);
+        }
+
+        /* ==========================================================================
+           5. KINETIC TYPOGRAPHY & GLITCH / BUG-FIX SLOGAN EFFECT
+           ========================================================================== */
+        .kinetic-char {
+            display: inline-block;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+        }
+        .kinetic-char:hover {
+            transform: translateY(-7px) scale(1.15) rotate(-4deg);
+            color: #BAE6FD;
+        }
+
+        @keyframes neonPulse {
+            0%, 100% { box-shadow: 0 0 18px rgba(200, 35, 60, 0.45), inset 0 0 12px rgba(200, 35, 60, 0.25); }
+            50% { box-shadow: 0 0 32px rgba(220, 67, 93, 0.75), inset 0 0 18px rgba(186, 230, 253, 0.25); }
+        }
+
+        /* ==========================================================================
+           6. HEAVY TACTILE HARDWARE TOGGLE SWITCH
+           ========================================================================== */
+        .hw-switch-housing {
+            background: linear-gradient(145deg, #2b0a10, #120306);
+            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.85), 0 12px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .hw-lever {
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        background 0.35s ease,
+                        box-shadow 0.35s ease;
+        }
+
+        .hw-switch-on .hw-lever {
+            transform: translateX(100%);
+            background: linear-gradient(135deg, #DC435D, #9E192D);
+            box-shadow: 0 0 28px rgba(220, 67, 93, 0.85);
+        }
+
+        /* ==========================================================================
+           7. FLOATING FRAMELESS "CODE SPIRITS" (วิญญาณโค้ด) FOR 5 LEDs
+           ========================================================================== */
+        @keyframes spiritFloat {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 10px) scale(0.75) rotate(-3deg);
+                filter: blur(3px);
+            }
+            20% {
+                opacity: 1;
+                transform: translate(-50%, -18px) scale(1) rotate(0deg);
+                filter: blur(0px);
+            }
+            75% {
+                opacity: 0.9;
+                transform: translate(calc(-50% + var(--drift-x, 12px)), -85px) scale(1.04) rotate(2deg);
+                filter: blur(0.4px);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% - var(--drift-x, 12px)), -145px) scale(0.92) rotate(-2deg);
+                filter: blur(4px);
+            }
+        }
+
+        .code-spirit {
+            position: absolute;
+            pointer-events: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            white-space: nowrap;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            z-index: 30;
+            animation: spiritFloat 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* ==========================================================================
+           8. SOFTWARE FLOATING LANGUAGE LOGO FRAMES
+           ========================================================================== */
+        @keyframes floatBob {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .lang-logo-float {
+            animation: floatBob 3.6s ease-in-out infinite;
+        }
+
+        /* ==========================================================================
+           9. GITHUB <-> VS CODE DATA PACKET FLOW ANIMATION
+           ========================================================================== */
+        @keyframes packetFlow {
+            0% { left: 0%; opacity: 0; transform: translateY(-50%) scale(0.6); }
+            15% { opacity: 1; transform: translateY(-50%) scale(1); }
+            85% { opacity: 1; transform: translateY(-50%) scale(1); }
+            100% { left: 100%; opacity: 0; transform: translateY(-50%) scale(0.6); }
+        }
+        .sync-packet {
+            position: absolute;
+            top: 50%;
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            animation: packetFlow 2.2s linear infinite;
+        }
+
+        /* ==========================================================================
+           10. SECRET ENVELOPE ("ความลับห้ามเปิด") & BURN STAGE
+           ========================================================================== */
+        .envelope-wrapper {
+            perspective: 1200px;
+        }
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .envelope-opened .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 5;
+        }
+
+        @keyframes floatAshText {
+            0% { opacity: 0; transform: translateY(25px) scale(0.8); filter: blur(6px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        .ash-reveal-text {
+            animation: floatAshText 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* ==========================================================================
+           11. ARTIST FINALE ("ขอส่งต่อให้พี่ต้นน้ำ") PAINT SPLATTERS
+           ========================================================================== */
+        @keyframes brushSway {
+            0%, 100% { transform: rotate(-6deg) translateY(0); }
+            50% { transform: rotate(6deg) translateY(-8px); }
+        }
+        .artist-brush-float {
+            animation: brushSway 4s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 9px; }
+        ::-webkit-scrollbar-track { background: #160508; }
+        ::-webkit-scrollbar-thumb { background: #8F192E; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #DC435D; }
+    </style>
+</head>
+<body class="antialiased selection:bg-maroon-500 selection:text-white">
+
+    <!-- ======================================================================
+         WINTER SNOWFALL CANVAS OVERLAY
+         ====================================================================== -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- ======================================================================
+         CUSTOM STEAMING COFFEE MUG CURSOR
+         ====================================================================== -->
+    <div id="coffee-cursor" aria-hidden="true">
+        <svg viewBox="0 0 64 72" fill="none" class="w-full h-full">
+            <!-- Rising Steam Wisps -->
+            <path class="steam-path-1" d="M22 22 C19 16, 26 12, 22 5" stroke="#FFF9FA" stroke-width="2.5" stroke-linecap="round"/>
+            <path class="steam-path-2" d="M31 20 C35 14, 28 10, 32 3" stroke="#BAE6FD" stroke-width="2.5" stroke-linecap="round"/>
+            <path class="steam-path-3" d="M40 22 C37 16, 43 12, 39 6" stroke="#FFF9FA" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Coffee Mug Handle -->
+            <path d="M46 33 H52 C56 33 58 36 58 41 C58 46 56 49 52 49 H46" stroke="#F8B4C0" stroke-width="4" stroke-linecap="round"/>
+            <!-- Coffee Mug Body (Crimson Engineering Theme) -->
+            <rect x="14" y="27" width="33" height="29" rx="7" fill="#9E192D" stroke="#FFF9FA" stroke-width="2.5"/>
+            <!-- Hot Coffee Surface & Rim -->
+            <ellipse cx="30.5" cy="28" rx="15" ry="4" fill="#3B1810" stroke="#FFF9FA" stroke-width="2"/>
+            <!-- Cute Code Icon on Mug -->
+            <text x="30.5" y="46" text-anchor="middle" fill="#FFF9FA" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11">&lt;/&gt;</text>
+        </svg>
+    </div>
+
+    <!-- ======================================================================
+         FIXED VERTICAL COFFEE SCROLL PROGRESS METER (RIGHT EDGE)
+         ====================================================================== -->
+    <div class="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-40 hidden sm:flex flex-col items-center gap-2 pointer-events-none">
+        <div class="relative w-8 h-8 flex items-center justify-center">
+            <svg viewBox="0 0 40 40" class="w-8 h-8">
+                <path class="steam-path-1" d="M15 14 C13 10, 17 7, 15 3" stroke="#BAE6FD" stroke-width="2" stroke-linecap="round" fill="none"/>
+                <path class="steam-path-2" d="M23 14 C25 10, 21 7, 23 3" stroke="#FFF9FA" stroke-width="2" stroke-linecap="round" fill="none"/>
+                <rect x="10" y="16" width="18" height="16" rx="4" fill="#B5223C" stroke="#FFF9FA" stroke-width="1.8"/>
+                <path d="M28 19 H31 C33 19 34 21 34 24 C34 27 33 29 31 29 H28" stroke="#FFF9FA" stroke-width="2" fill="none"/>
+            </svg>
+        </div>
+        <div class="w-1.5 h-36 bg-maroon-900/90 border border-maroon-400/40 rounded-full overflow-hidden backdrop-blur-sm">
+            <div id="coffee-scroll-bar" class="w-full bg-gradient-to-b from-frost-300 via-maroon-400 to-maroon-500 h-0 transition-all duration-100 rounded-full"></div>
+        </div>
+        <span id="scroll-percent-label" class="font-mono text-[10px] text-maroon-200/80">0%</span>
+    </div>
+
+    <!-- ======================================================================
+         FLOATING GLASS HEADER BAR
+         ====================================================================== -->
+    <header class="fixed top-3 left-0 right-0 z-40 px-4 sm:px-6 pointer-events-none">
+        <div class="max-w-6xl mx-auto bg-maroon-950/80 backdrop-blur-xl border border-maroon-400/35 rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between shadow-2xl pointer-events-auto">
+            <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-full bg-gradient-to-br from-maroon-500 to-maroon-800 border border-frost-300/60 flex items-center justify-center font-tech font-bold text-sm text-white shadow-inner">
+                    K
+                </span>
+                <div>
+                    <div class="font-tech font-bold text-sm sm:text-base text-white leading-none">
+                        พี่ก้อง <span class="text-frost-300 text-xs font-mono ml-1">// COM-ENG</span>
+                    </div>
+                    <div class="text-[10px] sm:text-xs text-maroon-200/80 truncate max-w-[200px] sm:max-w-none">
+                        ห้องเรียนพิเศษวิทย์-คณิต-คอมพิวเตอร์ (เตรียมวิศวะ)
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Always-visible button to link local images when previewing in browser sandbox -->
+                <button id="open-local-loader" class="px-3 py-1.5 rounded-full bg-maroon-900/90 hover:bg-maroon-700 border border-frost-300/50 text-xs text-maroon-100 transition-colors inline-flex items-center gap-1.5 shadow-md" title="กดเลือกไฟล์รูปภาพจากในเครื่องเพื่อให้แสดงครบทุกจุด">
+                    <span>📁</span>
+                    <span>เลือกรูปภาพ</span>
+                </button>
+
+                <!-- Sound Effects Toggle (Tone.js) -->
+                <button id="audio-toggle-btn" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-maroon-600 to-maroon-500 hover:from-maroon-500 hover:to-maroon-400 border border-frost-300/50 text-xs sm:text-sm font-tech font-bold text-white shadow-lg flex items-center gap-1.5 transition-transform active:scale-95">
+                    <span id="audio-status-icon">🔇</span>
+                    <span id="audio-status-text">เปิดเสียง SFX</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         SECTION 1: HERO & HYBRID 2D (PERSONAL GALLERY) + 3D (WEB PORTFOLIO)
+         ====================================================================== -->
+    <section id="sec-hero" class="relative min-h-screen pt-28 pb-20 px-4 sm:px-6 overflow-hidden">
+        <!-- Decorative Winter Frost Grid & Glowing Halo -->
+        <div class="absolute inset-0 pointer-events-none">
+            <div class="absolute top-20 left-1/2 -translate-x-1/2 w-[760px] h-[420px] bg-maroon-600/25 rounded-full blur-[120px]"></div>
+            <div class="absolute inset-0 opacity-[0.07]" style="background-image: linear-gradient(#BAE6FD 1px, transparent 1px), linear-gradient(90deg, #BAE6FD 1px, transparent 1px); background-size: 48px 48px;"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto relative z-10">
+            <!-- Hero Header Badge & Kinetic Title -->
+            <div class="text-center max-w-4xl mx-auto mb-12" data-motion="fade-io">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-maroon-900/90 border border-frost-300/40 text-frost-300 font-tech text-xs sm:text-sm font-semibold mb-4 shadow-lg">
+                    <span class="w-2 h-2 rounded-full bg-frost-300 animate-ping"></span>
+                    <span>❄️ WINTER TECH OPEN HOUSE • แนะแนวสายคอมพิวเตอร์</span>
+                </div>
+
+                <h1 id="hero-kinetic-heading" class="font-tech font-bold text-4xl sm:text-6xl md:text-7xl text-white tracking-tight leading-tight">
+                    สวัสดีน้องๆ พี่ชื่อ <span class="text-transparent bg-clip-text bg-gradient-to-r from-maroon-200 via-white to-frost-300">พี่ก้อง</span>
+                </h1>
+
+                <p class="mt-3 font-sans font-semibold text-base sm:text-xl md:text-2xl text-maroon-100">
+                    ห้องเรียนพิเศษด้านวิทยาศาสตร์ คณิตศาสตร์ คอมพิวเตอร์ <span class="text-frost-300">(เตรียมวิศวะ)</span>
+                </p>
+
+                <!-- Signature Slogan Pill -->
+                <div class="mt-5 inline-block px-6 py-2.5 rounded-2xl bg-gradient-to-r from-maroon-800 via-maroon-700 to-maroon-800 border-2 border-maroon-400/70 shadow-xl" style="animation: neonPulse 3.5s infinite;">
+                    <span class="font-mono font-bold text-base sm:text-xl text-white tracking-wide">
+                        “No Hug &amp; Kiss Only Bug &amp; Fix😎”
+                    </span>
+                </div>
+            </div>
+
+            <!-- HYBRID 2D + 3D STAGE IN ONE VIEWPORT -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+
+                <!-- LEFT SIDE (2D LAYER): P' KONG'S PERSONAL PHOTOS (6 PHOTOS) -->
+                <div class="lg:col-span-6 bg-maroon-900/55 backdrop-blur-xl rounded-[2rem] border border-maroon-400/35 p-5 sm:p-6 shadow-2xl flex flex-col justify-between" data-motion="curtain-wipe">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-maroon-600/80 border border-maroon-300/40 font-tech font-bold text-xs text-white">
+                                2D REALITY // ตัวตนของพี่ก้อง
+                            </span>
+                            <span class="font-mono text-xs text-frost-300">คลิกรูปเพื่อขยายดูเต็มจอ</span>
+                        </div>
+
+                        <!-- Featured Portrait + 5 Bento Grid Photos -->
+                        <div class="grid grid-cols-12 gap-3">
+                            <!-- Main Hero Portrait: DSCF3207.jpg -->
+                            <div class="col-span-12 sm:col-span-7 relative group rounded-2xl overflow-hidden border-2 border-maroon-400/60 aspect-[4/3] bg-maroon-950 cursor-pointer shadow-lg" onclick="openPhotoModal(0)">
+                                <img data-img-key="DSCF3207.jpg" src="DSCF3207.jpg" alt="พี่ก้อง ชุดช็อปแดงเลือดหมู" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-maroon-950/90 via-maroon-950/40 to-transparent p-3">
+                                    <span class="text-xs font-tech font-bold text-white">ชุดช็อปแดงเลือดหมู พร้อมลุยโค้ด!</span>
+                                </div>
+                            </div>
+
+                            <!-- Secondary Portrait: กีฬาสี01.jpg -->
+                            <div class="col-span-6 sm:col-span-5 relative group rounded-2xl overflow-hidden border border-maroon-400/40 aspect-[4/3] sm:aspect-auto bg-maroon-950 cursor-pointer" onclick="openPhotoModal(1)">
+                                <img data-img-key="กีฬาสี01.jpg" src="กีฬาสี01.jpg" alt="กีฬาสีกับเพื่อน" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-maroon-950/85 to-transparent p-2">
+                                    <span class="text-[11px] text-maroon-100">เบื้องหลังกีฬาสี</span>
+                                </div>
+                            </div>
+
+                            <!-- Row 2: 4 Supporting Photos -->
+                            <div class="col-span-6 sm:col-span-3 relative group rounded-xl overflow-hidden border border-maroon-400/35 aspect-square bg-maroon-950 cursor-pointer" onclick="openPhotoModal(2)">
+                                <img data-img-key="Kobe01 (1).jpg" src="Kobe01 (1).jpg" alt="แก๊งเพื่อนดอยกองมู" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                            </div>
+
+                            <div class="col-span-6 sm:col-span-3 relative group rounded-xl overflow-hidden border border-maroon-400/35 aspect-square bg-maroon-950 cursor-pointer" onclick="openPhotoModal(3)">
+                                <img data-img-key="บัวตอง4.jpg" src="บัวตอง4.jpg" alt="ทุ่งบัวตองดอยแม่อูคอ" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                            </div>
+
+                            <div class="col-span-6 sm:col-span-3 relative group rounded-xl overflow-hidden border border-maroon-400/35 aspect-square bg-maroon-950 cursor-pointer" onclick="openPhotoModal(4)">
+                                <img data-img-key="file_00000000e8b48211a72755bd4a8463d2.png" src="file_00000000e8b48211a72755bd4a8463d2.png" alt="ทุ่งบัวตองสายอนิเมะ" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                            </div>
+
+                            <div class="col-span-6 sm:col-span-3 relative group rounded-xl overflow-hidden border border-maroon-400/35 aspect-square bg-maroon-950 cursor-pointer" onclick="openPhotoModal(5)">
+                                <img data-img-key="DSCF3102.jpg" src="DSCF3102.jpg" alt="น้องแมวผู้ช่วยดีบัก" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-maroon-400/20 flex items-center justify-between text-xs text-maroon-200">
+                        <span>📸 รวมภาพชีวิตจริงในรั้วเตรียมวิศวะ-คอมฯ (6 ภาพ)</span>
+                        <span class="font-mono text-frost-300">2D LAYER</span>
+                    </div>
+                </div>
+
+                <!-- RIGHT SIDE (3D LAYER): REAL-TIME 3D WEB PORTFOLIO SHOWCASE -->
+                <div class="lg:col-span-6 bg-maroon-900/55 backdrop-blur-xl rounded-[2rem] border border-frost-300/35 p-5 sm:p-6 shadow-2xl flex flex-col justify-between perspective-stage" data-motion="flip-3d">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-frost-300/20 border border-frost-300/50 font-tech font-bold text-xs text-frost-300">
+                                3D WEBGL PORTFOLIO // ผลงานเว็บที่เคยทำ
+                            </span>
+                            <span class="font-mono text-[11px] text-maroon-200">ลากเมาส์หมุน 3D ได้เลย!</span>
+                        </div>
+
+                        <!-- 3D WebGL Canvas Container -->
+                        <div id="portfolio-3d-wrap" class="relative w-full h-[270px] sm:h-[300px] rounded-2xl overflow-hidden border border-maroon-400/40 bg-gradient-to-b from-maroon-950 via-[#22070D] to-maroon-900">
+                            <canvas id="portfolio-3d-canvas" class="w-full h-full block"></canvas>
+
+                            <!-- Active 3D Project Floating Caption -->
+                            <div id="active-3d-caption" class="absolute bottom-3 left-3 right-3 bg-maroon-950/85 backdrop-blur-md border border-maroon-400/50 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2">
+                                <div>
+                                    <div id="proj-3d-title" class="font-tech font-bold text-sm sm:text-base text-white">1. สุ่มให้502</div>
+                                    <div id="proj-3d-desc" class="text-xs text-maroon-200">ทำเว็บสุ่มให้ 5/2 โดยเฉพาะ</div>
+                                </div>
+                                <button onclick="openCurrent3DProjectModal()" class="px-3 py-1.5 rounded-lg bg-maroon-600 hover:bg-maroon-500 text-xs font-tech font-bold text-white shrink-0">
+                                    ดูภาพชัดๆ
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 3 Project Focus Switcher Pills -->
+                        <div class="grid grid-cols-3 gap-2 mt-3">
+                            <button onclick="focusPortfolio3D(0)" class="proj-pill px-2.5 py-2 rounded-xl bg-maroon-600 border border-frost-300/60 text-left transition-all" data-proj-idx="0">
+                                <div class="font-tech font-bold text-xs text-white truncate">สุ่มให้502</div>
+                                <div class="text-[10px] text-maroon-100 truncate">เว็บสุ่มให้ 5/2</div>
+                            </button>
+                            <button onclick="focusPortfolio3D(1)" class="proj-pill px-2.5 py-2 rounded-xl bg-maroon-950/80 hover:bg-maroon-800 border border-maroon-400/30 text-left transition-all" data-proj-idx="1">
+                                <div class="font-tech font-bold text-xs text-white truncate">เช็คสีแบบรีบ</div>
+                                <div class="text-[10px] text-maroon-200 truncate">เช็คชื่อใน 15 นาที</div>
+                            </button>
+                            <button onclick="focusPortfolio3D(2)" class="proj-pill px-2.5 py-2 rounded-xl bg-maroon-950/80 hover:bg-maroon-800 border border-maroon-400/30 text-left transition-all" data-proj-idx="2">
+                                <div class="font-tech font-bold text-xs text-white truncate">U-NaiDe</div>
+                                <div class="text-[10px] text-maroon-200 truncate">เว็บตามหามหาลัย</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-maroon-400/20 flex items-center justify-between text-xs text-maroon-200">
+                        <span>🌐 แสดงผลบนจอ 3 มิติแบบเรียลไทม์</span>
+                        <span class="font-mono text-frost-300">THREE.JS 3D</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: HARDWARE TOGGLE SWITCH -> IOT 3D MODELS + 5-LED CIRCUIT
+         ====================================================================== -->
+    <section id="sec-hardware" class="relative py-20 px-4 sm:px-6 border-t border-maroon-400/25">
+        <div class="max-w-6xl mx-auto">
+
+            <!-- TACTILE HARDWARE SWITCH GATEWAY -->
+            <div class="max-w-xl mx-auto text-center mb-14" data-motion="elastic-pop">
+                <span class="font-mono text-xs uppercase tracking-widest text-frost-300">
+                    // STEP 01: POWER ON PHYSICAL COMPUTING
+                </span>
+                <h2 class="mt-2 font-tech font-bold text-3xl sm:text-4xl text-white">
+                    ลองโยกสวิตช์ <span class="text-maroon-400">HARDWARE</span> เพื่อเปิดระบบ IoT
+                </h2>
+
+                <!-- Big Mechanical Switch Widget -->
+                <div class="mt-6 inline-flex flex-col items-center">
+                    <button id="hardware-toggle-switch" onclick="toggleHardwareSystem()" aria-pressed="false" class="hw-switch-housing relative w-64 h-24 rounded-full p-2.5 border-2 border-maroon-400/60 flex items-center cursor-pointer group focus:outline-none">
+                        <!-- Background OFF / ON labels -->
+                        <span class="w-1/2 text-center font-tech font-bold text-lg text-maroon-200/50 select-none">OFF</span>
+                        <span class="w-1/2 text-center font-tech font-bold text-lg text-frost-300 select-none">ON</span>
+
+                        <!-- Sliding Metal/Crimson Lever -->
+                        <div class="hw-lever absolute left-2.5 top-2.5 bottom-2.5 w-[calc(50%-10px)] rounded-full bg-gradient-to-b from-slate-600 to-slate-800 border border-white/30 flex items-center justify-center shadow-xl">
+                            <span id="hw-lever-label" class="font-tech font-bold text-sm sm:text-base tracking-wider text-white">
+                                HARDWARE
+                            </span>
+                        </div>
+                    </button>
+                    <div id="hw-power-status" class="mt-3 font-mono text-xs text-maroon-200 flex items-center gap-2">
+                        <span id="hw-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                        <span id="hw-status-text">สถานะ: รอการโยกสวิตช์ HARDWARE (กดเพื่อเปิดไฟเลี้ยงระบบ IoT)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IOT WORKBENCH STAGE (3D ROTATABLE HARDWARE + 5-LED CIRCUIT) -->
+            <div id="iot-stage" class="transition-all duration-700 opacity-55 scale-[0.98] pointer-events-auto">
+                <!-- IoT Header -->
+                <div class="text-center mb-10" data-motion="fade-io">
+                    <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-maroon-800/90 border border-frost-300/50 font-mono text-xs text-frost-300">
+                        <span>⚡ HARDWARE &amp; EMBEDDED SYSTEMS</span>
+                    </div>
+                    <h2 class="mt-2 font-tech font-bold text-4xl sm:text-6xl text-white tracking-wider">
+                        IoT <span class="text-maroon-400 text-2xl sm:text-4xl block sm:inline">// Internet of Things</span>
+                    </h2>
+                    <p class="mt-2 text-sm sm:text-base text-maroon-200">
+                        แผงวงจร • บอร์ด Arduino Q • รถหุ่นยนต์ 3D ที่หมุนสำรวจได้รอบทิศทาง
+                    </p>
+                </div>
+
+                <!-- 3D ROTATABLE HARDWARE MODELS (NO LABELS ON MODELS PER 4.1) -->
+                <div class="bg-maroon-950/85 backdrop-blur-xl rounded-[2rem] border-2 border-maroon-500/40 p-4 sm:p-6 shadow-2xl mb-12 perspective-stage" data-motion="flip-3d">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                            <span class="font-mono text-xs text-maroon-200 ml-2">3D_IoT_Lab_Viewport.webgl</span>
+                        </div>
+
+                        <!-- Model Focus Selector Buttons -->
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="focusIotModel('all')" class="px-3 py-1.5 rounded-full bg-maroon-700 hover:bg-maroon-600 border border-maroon-300/40 text-xs font-tech font-bold text-white">
+                                มุมมองรวมทั้งหมด
+                            </button>
+                            <button onclick="focusIotModel('pcb')" class="px-3 py-1.5 rounded-full bg-maroon-900 hover:bg-maroon-700 border border-maroon-400/30 text-xs font-tech font-bold text-maroon-100">
+                                แผงวงจร PCB
+                            </button>
+                            <button onclick="focusIotModel('arduino')" class="px-3 py-1.5 rounded-full bg-maroon-900 hover:bg-maroon-700 border border-maroon-400/30 text-xs font-tech font-bold text-frost-300">
+                                บอร์ด Arduino Q
+                            </button>
+                            <button onclick="focusIotModel('robot')" class="px-3 py-1.5 rounded-full bg-maroon-900 hover:bg-maroon-700 border border-maroon-400/30 text-xs font-tech font-bold text-maroon-100">
+                                รถหุ่นยนต์ 3D
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="iot-3d-container" class="relative w-full h-[340px] sm:h-[420px] rounded-2xl overflow-hidden border border-maroon-400/30 bg-[radial-gradient(circle_at_center,#2d0a12_0%,#0e0305_100%)]">
+                        <canvas id="iot-3d-canvas" class="w-full h-full block"></canvas>
+                        <div class="absolute bottom-3 left-3 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[11px] font-mono text-maroon-100 pointer-events-none">
+                            🖱️ คลิกลากหรือปัดนิ้วเพื่อหมุนดูโมเดล 3D รอบ 360°
+                        </div>
+                    </div>
+                </div>
+
+                <!-- INTERACTIVE 5-LED CIRCUIT BOARD + "วิญญาณโค้ด" (FRAMELESS FLOATING CODE SPIRITS) -->
+                <div class="relative bg-gradient-to-b from-maroon-900/70 to-maroon-950/90 backdrop-blur-xl rounded-[2rem] border-2 border-maroon-400/45 p-6 sm:p-10 shadow-2xl overflow-visible" data-motion="curtain-wipe">
+                    <!-- Floating Spirits Layer (Frameless glowing code rises here!) -->
+                    <div id="code-spirits-layer" class="absolute inset-0 pointer-events-none overflow-visible z-30"></div>
+
+                    <div class="text-center max-w-2xl mx-auto mb-8">
+                        <span class="px-3 py-1 rounded-full bg-maroon-700/80 border border-maroon-300/40 font-mono text-xs text-frost-300">
+                            INTERACTIVE GPIO BREADBOARD
+                        </span>
+                        <h3 class="mt-3 font-tech font-bold text-2xl sm:text-3xl text-white">
+                            แผงวงจรจำลองควบคุมหลอดไฟ <span class="text-frost-300">LED 5 ดวง (แดง • เขียว • ฟ้า)</span>
+                        </h3>
+                        <p class="mt-1.5 text-xs sm:text-sm text-maroon-200">
+                            กดสวิตช์ที่แต่ละหลอดไฟเพื่อเปิด-ปิด แล้วสังเกต <span class="text-white font-semibold underline decoration-maroon-400">“วิญญาณโค้ด”</span> ที่ลอยเรืองแสงขึ้นมา!
+                        </p>
+                    </div>
+
+                    <!-- Stylized PCB Circuit Board -->
+                    <div class="max-w-4xl mx-auto bg-[#12261E] border-4 border-[#D4AF37]/70 rounded-3xl p-5 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.75)] relative">
+                        <!-- Gold PCB Corner Mounting Holes -->
+                        <span class="absolute top-3 left-3 w-4 h-4 rounded-full bg-maroon-950 border-2 border-[#D4AF37]"></span>
+                        <span class="absolute top-3 right-3 w-4 h-4 rounded-full bg-maroon-950 border-2 border-[#D4AF37]"></span>
+                        <span class="absolute bottom-3 left-3 w-4 h-4 rounded-full bg-maroon-950 border-2 border-[#D4AF37]"></span>
+                        <span class="absolute bottom-3 right-3 w-4 h-4 rounded-full bg-maroon-950 border-2 border-[#D4AF37]"></span>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-6 pb-3 border-b border-emerald-500/25 font-mono text-xs text-emerald-300/80">
+                            <span>BOARD: ARDUINO-Q // GPIO_OUT_5CH</span>
+                            <div class="flex gap-2">
+                                <button onclick="setAllLeds(true)" class="px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 transition-colors">
+                                    เปิดทั้งหมด (ALL HIGH)
+                                </button>
+                                <button onclick="setAllLeds(false)" class="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 transition-colors">
+                                    ปิดทั้งหมด (ALL LOW)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 5 LEDs Grid (Red, Green, Blue, Red, Green) -->
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 sm:gap-5 items-center justify-items-center">
+                            <!-- LED 1: RED -->
+                            <div class="flex flex-col items-center relative w-full" id="led-unit-0">
+                                <div id="led-bulb-0" class="w-14 h-16 rounded-t-full bg-red-950/90 border-2 border-red-400/50 flex items-center justify-center transition-all duration-300 relative">
+                                    <div class="w-4 h-7 rounded-full bg-red-400/25"></div>
+                                </div>
+                                <div class="w-16 h-2 bg-slate-400 rounded-sm"></div>
+                                <!-- PCB Copper Trace Line -->
+                                <div class="w-1 h-6 bg-[#D4AF37]/70"></div>
+                                <span class="font-mono text-[11px] text-red-300 mb-2">D2 • แดง</span>
+                                <button onclick="toggleSingleLed(0)" id="led-btn-0" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-red-400/50 font-tech font-bold text-xs text-white shadow-md active:scale-95 transition-all">
+                                    กดเปิด / ปิด
+                                </button>
+                            </div>
+
+                            <!-- LED 2: GREEN -->
+                            <div class="flex flex-col items-center relative w-full" id="led-unit-1">
+                                <div id="led-bulb-1" class="w-14 h-16 rounded-t-full bg-emerald-950/90 border-2 border-emerald-400/50 flex items-center justify-center transition-all duration-300 relative">
+                                    <div class="w-4 h-7 rounded-full bg-emerald-400/25"></div>
+                                </div>
+                                <div class="w-16 h-2 bg-slate-400 rounded-sm"></div>
+                                <div class="w-1 h-6 bg-[#D4AF37]/70"></div>
+                                <span class="font-mono text-[11px] text-emerald-300 mb-2">D3 • เขียว</span>
+                                <button onclick="toggleSingleLed(1)" id="led-btn-1" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-emerald-400/50 font-tech font-bold text-xs text-white shadow-md active:scale-95 transition-all">
+                                    กดเปิด / ปิด
+                                </button>
+                            </div>
+
+                            <!-- LED 3: BLUE -->
+                            <div class="flex flex-col items-center relative w-full" id="led-unit-2">
+                                <div id="led-bulb-2" class="w-14 h-16 rounded-t-full bg-sky-950/90 border-2 border-sky-400/50 flex items-center justify-center transition-all duration-300 relative">
+                                    <div class="w-4 h-7 rounded-full bg-sky-400/25"></div>
+                                </div>
+                                <div class="w-16 h-2 bg-slate-400 rounded-sm"></div>
+                                <div class="w-1 h-6 bg-[#D4AF37]/70"></div>
+                                <span class="font-mono text-[11px] text-sky-300 mb-2">D4 • ฟ้า</span>
+                                <button onclick="toggleSingleLed(2)" id="led-btn-2" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-sky-400/50 font-tech font-bold text-xs text-white shadow-md active:scale-95 transition-all">
+                                    กดเปิด / ปิด
+                                </button>
+                            </div>
+
+                            <!-- LED 4: RED -->
+                            <div class="flex flex-col items-center relative w-full" id="led-unit-3">
+                                <div id="led-bulb-3" class="w-14 h-16 rounded-t-full bg-red-950/90 border-2 border-red-400/50 flex items-center justify-center transition-all duration-300 relative">
+                                    <div class="w-4 h-7 rounded-full bg-red-400/25"></div>
+                                </div>
+                                <div class="w-16 h-2 bg-slate-400 rounded-sm"></div>
+                                <div class="w-1 h-6 bg-[#D4AF37]/70"></div>
+                                <span class="font-mono text-[11px] text-red-300 mb-2">D5 • แดง</span>
+                                <button onclick="toggleSingleLed(3)" id="led-btn-3" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-red-400/50 font-tech font-bold text-xs text-white shadow-md active:scale-95 transition-all">
+                                    กดเปิด / ปิด
+                                </button>
+                            </div>
+
+                            <!-- LED 5: GREEN -->
+                            <div class="col-span-2 sm:col-span-1 flex flex-col items-center relative w-1/2 sm:w-full" id="led-unit-4">
+                                <div id="led-bulb-4" class="w-14 h-16 rounded-t-full bg-emerald-950/90 border-2 border-emerald-400/50 flex items-center justify-center transition-all duration-300 relative">
+                                    <div class="w-4 h-7 rounded-full bg-emerald-400/25"></div>
+                                </div>
+                                <div class="w-16 h-2 bg-slate-400 rounded-sm"></div>
+                                <div class="w-1 h-6 bg-[#D4AF37]/70"></div>
+                                <span class="font-mono text-[11px] text-emerald-300 mb-2">D6 • เขียว</span>
+                                <button onclick="toggleSingleLed(4)" id="led-btn-4" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-emerald-400/50 font-tech font-bold text-xs text-white shadow-md active:scale-95 transition-all">
+                                    กดเปิด / ปิด
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: SOFTWARE BUTTON -> MULTI-FRAME LANGUAGE LOGOS -> GITHUB <-> VSCODE -> WHEEL (CLUSTER 1-12) + TETRIS
+         ====================================================================== -->
+    <section id="sec-software" class="relative py-20 px-4 sm:px-6 border-t border-maroon-400/25">
+        <div class="max-w-6xl mx-auto">
+
+            <!-- GATEWAY BUTTON: SOFTWARE -->
+            <div class="text-center mb-14" data-motion="elastic-pop">
+                <span class="font-mono text-xs uppercase tracking-widest text-frost-300">
+                    // STEP 02: ENTER THE CODE REALM
+                </span>
+                <div class="mt-4">
+                    <button id="software-gateway-btn" onclick="activateSoftwareStage()" class="group relative inline-flex items-center gap-3 px-9 py-4 rounded-2xl bg-gradient-to-r from-maroon-600 via-maroon-500 to-maroon-700 hover:from-maroon-500 hover:to-maroon-600 border-2 border-frost-300/70 font-tech font-bold text-2xl sm:text-3xl text-white shadow-[0_12px_35px_rgba(181,34,60,0.6)] transition-all hover:scale-105 active:scale-95">
+                        <span>💻 SOFTWARE</span>
+                        <span class="text-base font-mono px-2.5 py-0.5 rounded-lg bg-black/35 text-frost-300 group-hover:translate-x-1 transition-transform">
+                            RUN &rarr;
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SOFTWARE STAGE HEADER -->
+            <div id="software-stage-anchor" class="text-center mb-10" data-motion="fade-io">
+                <h2 class="font-tech font-bold text-4xl sm:text-6xl text-white tracking-wider uppercase">
+                    SOFTWARE <span class="text-maroon-400 text-2xl sm:text-3xl block sm:inline">// Multi-Language Universe</span>
+                </h2>
+                <p class="mt-2 text-sm sm:text-base text-maroon-200">
+                    โลกของการพัฒนาซอฟต์แวร์ที่รวมพลังจากหลากหลายภาษาเขียนโปรแกรม
+                </p>
+            </div>
+
+            <!-- MULTI-FRAME CODING WINDOWS WITH PROGRAMMING LANGUAGE LOGOS ONLY (PER 5.1) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 perspective-stage">
+                <!-- Frame 1: Systems & Logic Languages -->
+                <div class="bg-maroon-950/90 backdrop-blur-xl rounded-2xl border-2 border-maroon-400/45 overflow-hidden shadow-2xl" data-motion="flip-3d">
+                    <div class="px-4 py-2.5 bg-maroon-900/90 border-b border-maroon-400/30 flex items-center justify-between">
+                        <div class="flex gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        </div>
+                        <span class="font-mono text-[11px] text-maroon-200">core_engines.workspace</span>
+                    </div>
+                    <div class="p-6 grid grid-cols-2 gap-4 place-items-center min-h-[220px]">
+                        <!-- Python Logo -->
+                        <div class="lang-logo-float w-20 h-20 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center p-3 shadow-lg" style="animation-delay: 0s;">
+                            <svg viewBox="0 0 64 64" class="w-full h-full">
+                                <path d="M31.5 6C20 6 21 11 21 11v6h11v2H16s-8-1-8 11 7 11 7 11h4v-5s-.2-7 7-7h11s6.5.1 6.5-6.3V12.5S44.5 6 31.5 6zm-6 3.8a2 2 0 110 4 2 2 0 010-4z" fill="#387EB8"/>
+                                <path d="M32.5 58c11.5 0 10.5-5 10.5-5v-6H32v-2h16s8 1 8-11-7-11-7-11h-4v5s.2 7-7 7H27s-6.5-.1-6.5 6.3v10.2S19.5 58 32.5 58zm6-3.8a2 2 0 110-4 2 2 0 010 4z" fill="#FFE052"/>
+                            </svg>
+                        </div>
+                        <!-- C++ Logo -->
+                        <div class="lang-logo-float w-20 h-20 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center p-3 shadow-lg" style="animation-delay: 0.5s;">
+                            <svg viewBox="0 0 64 64" class="w-full h-full">
+                                <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#00599C"/>
+                                <polygon points="32,4 56,18 32,32 8,18" fill="#659AD2" opacity="0.55"/>
+                                <circle cx="32" cy="32" r="14" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-dasharray="68 22"/>
+                                <text x="45" y="35" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="11">++</text>
+                            </svg>
+                        </div>
+                        <!-- Rust / Gear Logo -->
+                        <div class="lang-logo-float w-20 h-20 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center p-3 shadow-lg" style="animation-delay: 1s;">
+                            <svg viewBox="0 0 64 64" class="w-full h-full">
+                                <circle cx="32" cy="32" r="22" fill="none" stroke="#F97316" stroke-width="6" stroke-dasharray="6 4"/>
+                                <circle cx="32" cy="32" r="15" fill="none" stroke="#FFF9FA" stroke-width="3.5"/>
+                                <text x="32" y="38" text-anchor="middle" fill="#FFF9FA" font-family="serif" font-weight="900" font-size="22">R</text>
+                            </svg>
+                        </div>
+                        <!-- Java Logo -->
+                        <div class="lang-logo-float w-20 h-20 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center p-3 shadow-lg" style="animation-delay: 1.5s;">
+                            <svg viewBox="0 0 64 64" class="w-full h-full">
+                                <path d="M25 14c3 4-4 7-1 11M34 11c3 4-4 7-1 11" stroke="#F89820" stroke-width="3" stroke-linecap="round" fill="none"/>
+                                <path d="M18 32h24v8c0 6-5 10-12 10s-12-4-12-10v-8z" fill="#5382A1"/>
+                                <path d="M42 34h4a4 4 0 010 8h-4" stroke="#5382A1" stroke-width="3" fill="none"/>
+                                <ellipse cx="30" cy="54" rx="16" ry="3" fill="#F89820"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Frame 2: Web & Frontend Languages -->
+                <div class="bg-maroon-950/90 backdrop-blur-xl rounded-2xl border-2 border-frost-300/45 overflow-hidden shadow-2xl" data-motion="flip-3d" style="transition-delay: 0.12s;">
+                    <div class="px-4 py-2.5 bg-maroon-900/90 border-b border-maroon-400/30 flex items-center justify-between">
+                        <div class="flex gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        </div>
+                        <span class="font-mono text-[11px] text-frost-300">web_frontend.workspace</span>
+                    </div>
+                    <div class="p-6 grid grid-cols-2 gap-4 place-items-center min-h-[220px]">
+                        <!-- HTML5 Shield Logo -->
+                        <div class="lang-logo-float w-20 h-20 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center p-3 shadow-lg" style="animation-delay: 0.2s;">
+                            <svg viewBox="0 0 64 64" class="w-full h-full">
+                                <polygon points="12,8 52,8 48,50 32,56 16,50" fill="#E34F26"/>
+                                <polygon points="32,12 48,12 45,47 32,51" fill="#EF652A"/>
+                                <text x="32" y="39" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="22">5</text>
+                            </svg>
+                        </div>
+                        <!-- CSS3 Shield Logo -->
+                        <div class="lang-logo-float w-20 h-20 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center p-3 shadow-lg" style="animation-delay: 0.7s;">
+                            <svg viewBox="0 0 64 64" class="w-full h-full">
+                                <polygon points="12,8 52,8 48,50 32,56 16,50" fill="#1572B6"/>
+                                <polygon points="32,12 48,12 45,47 32,51" fill="#33A9DC"/>
+                                <text x="32" y="39" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="22">3</text>
+                            </svg>
+                        </div>
+                        <!-- JavaScript JS Logo -->
+                        <div class="lang-logo-float w-20 h-20 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center p-3 shadow-lg" style="animation-delay: 1.2s;">
+                            <svg viewBox="0 0 64 64" class="w-full h-full">
+                                <rect x="8" y="8" width="48" height="48" rx="8" fill="#F7DF1E"/>
+                                <text x="48" y="49" text-anchor="end" fill="#111111" font-family="sans-serif" font-weight="900" font-size="24">JS</text>
+                            </svg>
+                        </div>
+                        <!-- TypeScript TS Logo -->
+                        <div class="lang-logo-float w-20 h-20 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center p-3 shadow-lg" style="animation-delay: 1.7s;">
+                            <svg viewBox="0 0 64 64" class="w-full h-full">
+                                <rect x="8" y="8" width="48" height="48" rx="8" fill="#3178C6"/>
+                                <text x="48" y="49" text-anchor="end" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="24">TS</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Frame 3: Modern Frameworks, Cloud & Mobile Logos -->
+                <div class="bg-maroon-950/90 backdrop-blur-xl rounded-2xl border-2 border-maroon-400/45 overflow-hidden shadow-2xl" data-motion="flip-3d" style="transition-delay: 0.24s;">
+                    <div class="px-4 py-2.5 bg-maroon-900/90 border-b border-maroon-400/30 flex items-center justify-between">
+                        <div class="flex gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        </div>
+                        <span class="font-mono text-[11px] text-maroon-200">cloud_mobile.workspace</span>
+                    </div>
+                    <div class="p-6 grid grid-cols-2 gap-4 place-items-center min-h-[220px]">
+                        <!-- React Atom Logo -->
+                        <div class="lang-logo-float w-20 h-20 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center p-3 shadow-lg" style="animation-delay: 0.3s;">
+                            <svg viewBox="0 0 64 64" class="w-full h-full">
+                                <circle cx="32" cy="32" r="5" fill="#61DAFB"/>
+                                <ellipse cx="32" cy="32" rx="24" ry="9" fill="none" stroke="#61DAFB" stroke-width="2.5"/>
+                                <ellipse cx="32" cy="32" rx="24" ry="9" transform="rotate(60 32 32)" fill="none" stroke="#61DAFB" stroke-width="2.5"/>
+                                <ellipse cx="32" cy="32" rx="24" ry="9" transform="rotate(120 32 32)" fill="none" stroke="#61DAFB" stroke-width="2.5"/>
+                            </svg>
+                        </div>
+                        <!-- Go / Golang Logo -->
+                        <div class="lang-logo-float w-20 h-20 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center p-3 shadow-lg" style="animation-delay: 0.8s;">
+                            <svg viewBox="0 0 64 64" class="w-full h-full">
+                                <rect x="6" y="16" width="52" height="32" rx="16" fill="#00ADD8"/>
+                                <text x="32" y="39" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-style="italic" font-size="22">GO</text>
+                            </svg>
+                        </div>
+                        <!-- SQL Database Stack Logo -->
+                        <div class="lang-logo-float w-20 h-20 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center p-3 shadow-lg" style="animation-delay: 1.3s;">
+                            <svg viewBox="0 0 64 64" class="w-full h-full">
+                                <ellipse cx="32" cy="16" rx="18" ry="7" fill="#38BDF8"/>
+                                <path d="M14 16v12c0 4 8 7 18 7s18-3 18-7V16" fill="none" stroke="#38BDF8" stroke-width="3"/>
+                                <path d="M14 28v12c0 4 8 7 18 7s18-3 18-7V28" fill="none" stroke="#38BDF8" stroke-width="3"/>
+                                <text x="32" y="57" text-anchor="middle" fill="#BAE6FD" font-family="mono" font-weight="700" font-size="11">SQL</text>
+                            </svg>
+                        </div>
+                        <!-- Kotlin Diamond Logo -->
+                        <div class="lang-logo-float w-20 h-20 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center p-3 shadow-lg" style="animation-delay: 1.8s;">
+                            <svg viewBox="0 0 64 64" class="w-full h-full">
+                                <defs>
+                                    <linearGradient id="ktGrad" x1="0" y1="1" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#7F52FF"/>
+                                        <stop offset="100%" stop-color="#F88909"/>
+                                    </linearGradient>
+                                </defs>
+                                <polygon points="10,10 54,10 32,32 54,54 10,54" fill="url(#ktGrad)"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GITHUB GRADUALLY CONNECTING TO VS CODE -->
+            <div id="github-vscode-bridge" class="bg-maroon-950/90 backdrop-blur-xl rounded-[2rem] border-2 border-maroon-400/40 p-6 sm:p-10 mb-16 shadow-2xl" data-motion="curtain-wipe">
+                <div class="text-center mb-8">
+                    <span class="font-mono text-xs text-frost-300 uppercase tracking-widest">// CLOUD REPOSITORY &amp; LOCAL IDE PIPELINE</span>
+                    <h3 class="mt-2 font-tech font-bold text-2xl sm:text-3xl text-white">
+                        GitHub <span class="text-maroon-400">กำลังเชื่อมต่อเข้ากับ</span> VS Code
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-11 gap-6 items-center">
+                    <!-- Left Node: GitHub -->
+                    <div class="md:col-span-4 bg-[#0D1117] border-2 border-slate-700 rounded-2xl p-5 shadow-xl relative">
+                        <div class="flex items-center gap-3 mb-3">
+                            <!-- GitHub Octocat SVG -->
+                            <svg viewBox="0 0 24 24" class="w-10 h-10 fill-white">
+                                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+                            </svg>
+                            <div>
+                                <div class="font-tech font-bold text-lg text-white">GitHub Cloud</div>
+                                <div class="font-mono text-xs text-emerald-400">origin/main • git push</div>
+                            </div>
+                        </div>
+                        <div class="rounded-xl overflow-hidden border border-slate-700 aspect-video bg-black">
+                            <img data-img-key="Screenshot 2026-12-13 215122.jpg" src="Screenshot 2026-12-13 215122.jpg" alt="Terminal Git Sync" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+
+                    <!-- Center Animated Connection Bridge -->
+                    <div class="md:col-span-3 flex flex-col items-center justify-center py-4">
+                        <div id="sync-status-pill" class="px-3.5 py-1 rounded-full bg-maroon-800 border border-frost-300/50 font-mono text-xs text-frost-300 mb-3">
+                            SYNCING... 65%
+                        </div>
+                        <div class="relative w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+                            <div id="github-sync-fill" class="h-full bg-gradient-to-r from-emerald-400 via-frost-300 to-sky-500 w-1/4 transition-all duration-300"></div>
+                            <div class="sync-packet bg-white shadow-[0_0_12px_#38BDF8]"></div>
+                            <div class="sync-packet bg-emerald-400 shadow-[0_0_12px_#34D399]" style="animation-delay: 1.1s;"></div>
+                        </div>
+                        <div class="mt-3 font-mono text-[11px] text-center text-maroon-200">
+                            SSH Tunnel &amp; Live Branch Sync
+                        </div>
+                    </div>
+
+                    <!-- Right Node: VS Code -->
+                    <div class="md:col-span-4 bg-[#1E1E1E] border-2 border-sky-500/60 rounded-2xl p-5 shadow-xl relative">
+                        <div class="flex items-center gap-3 mb-3">
+                            <!-- VS Code Ribbon SVG -->
+                            <svg viewBox="0 0 64 64" class="w-10 h-10">
+                                <path d="M46 6L20 30 10 22l-4 3 10 7-10 7 4 3 10-8 26 24 12-6V12L46 6zm0 14v24L30 32l16-12z" fill="#007ACC"/>
+                            </svg>
+                            <div>
+                                <div class="font-tech font-bold text-lg text-white">VS Code IDE</div>
+                                <div class="font-mono text-xs text-sky-400">Bank_web / toto_booth.html</div>
+                            </div>
+                        </div>
+                        <div class="rounded-xl overflow-hidden border border-sky-500/40 aspect-video bg-black">
+                            <img data-img-key="Screenshot 2026-12-13 215837.jpg" src="Screenshot 2026-12-13 215837.jpg" alt="VS Code Workspace" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SPINNING WHEEL (CLUSTER 1 - CLUSTER 12) + AUTO-FALLING TETRIS -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-maroon-900/55 backdrop-blur-xl rounded-[2.2rem] border-2 border-maroon-400/40 p-6 sm:p-10 shadow-2xl" data-motion="elastic-pop">
+                <!-- Left: Interactive Cluster 1 - 12 Spin Wheel -->
+                <div class="lg:col-span-7 flex flex-col items-center">
+                    <div class="text-center mb-4">
+                        <span class="px-3 py-1 rounded-full bg-maroon-700 border border-frost-300/40 font-mono text-xs text-frost-300">
+                            RANDOMIZER ALGORITHM
+                        </span>
+                        <h3 class="mt-2 font-tech font-bold text-2xl sm:text-3xl text-white">
+                            วงล้อสุ่ม <span class="text-frost-300">Cluster 1 – Cluster 12</span>
+                        </h3>
+                    </div>
+
+                    <!-- Wheel Container -->
+                    <div class="relative w-[290px] h-[290px] sm:w-[360px] sm:h-[360px] flex items-center justify-center">
+                        <!-- Top Pointer Clapper -->
+                        <div class="absolute -top-4 left-1/2 -translate-x-1/2 z-20 drop-shadow-lg">
+                            <svg width="36" height="42" viewBox="0 0 36 42">
+                                <polygon points="18,42 2,6 34,6" fill="#BAE6FD" stroke="#160508" stroke-width="3"/>
+                            </svg>
+                        </div>
+
+                        <canvas id="cluster-wheel-canvas" width="420" height="420" class="w-full h-full rounded-full shadow-[0_0_40px_rgba(181,34,60,0.65)] border-4 border-frost-300/80"></canvas>
+
+                        <!-- Center Spin Trigger Button -->
+                        <button id="spin-wheel-btn" onclick="spinClusterWheel()" class="absolute w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-maroon-500 to-maroon-800 hover:from-maroon-400 hover:to-maroon-700 border-4 border-white font-tech font-bold text-sm sm:text-base text-white shadow-2xl flex flex-col items-center justify-center active:scale-90 transition-transform z-10">
+                            <span>หมุนเลย!</span>
+                            <span class="text-[10px] font-mono text-frost-300">SPIN</span>
+                        </button>
+                    </div>
+
+                    <!-- Wheel Result Banner -->
+                    <div id="wheel-result-box" class="mt-5 px-6 py-2.5 rounded-2xl bg-maroon-950/90 border border-frost-300/50 font-tech font-bold text-lg text-frost-300 text-center min-w-[240px]">
+                        กดปุ่มตรงกลางเพื่อสุ่ม Cluster!
+                    </div>
+                </div>
+
+                <!-- Right: Auto-Falling Tetris Canvas (Per 5.3) -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div class="text-center mb-3">
+                        <span class="font-mono text-xs text-maroon-200">// LOGIC &amp; GAME DEV</span>
+                        <h4 class="font-tech font-bold text-xl text-white">Tetris Auto-Stack</h4>
+                    </div>
+
+                    <div class="p-3 rounded-2xl bg-maroon-950 border-2 border-maroon-400/50 shadow-2xl">
+                        <canvas id="tetris-canvas" width="220" height="380" class="rounded-xl bg-[#0B0406] block"></canvas>
+                    </div>
+                    <p class="mt-2.5 font-mono text-[11px] text-maroon-200/80 text-center">
+                        บล็อกค่อยๆ ร่วงเรียงตัวอัตโนมัติ
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: TOP SECRET ENVELOPE ("ความลับห้ามเปิด") -> 0.5S SHOW -> 1.0S FIRE BURN -> "ไม่มีอะไรทั้งนั้น!!!"
+         ====================================================================== -->
+    <section id="sec-secret" class="relative py-24 px-4 sm:px-6 border-t border-maroon-400/25 overflow-hidden">
+        <div class="max-w-3xl mx-auto text-center" data-motion="fade-io">
+            <span class="px-4 py-1.5 rounded-full bg-rose-950 border border-rose-500/60 font-mono text-xs text-rose-300 uppercase tracking-widest">
+                ⚠️ CLASSIFIED FILE • DO NOT OPEN
+            </span>
+            <h2 class="mt-4 font-tech font-bold text-3xl sm:text-5xl text-white">
+                แฟ้มลับประจำตัวพี่ก้อง
+            </h2>
+            <p class="mt-2 text-sm text-maroon-200">
+                เตือนแล้วนะว่าห้ามเปิด... ถ้าเปิดแล้วจะเกิดอะไรขึ้นไม่รับประกัน!
+            </p>
+
+            <!-- Interactive Envelope & Burn Canvas Stage -->
+            <div class="mt-10 relative flex flex-col items-center justify-center min-h-[410px]">
+
+                <!-- 1. SEALED ENVELOPE ("ความลับห้ามเปิด") -->
+                <div id="secret-envelope-box" onclick="triggerSecretLetterSequence()" class="envelope-wrapper cursor-pointer group select-none">
+                    <div class="relative w-[300px] sm:w-[370px] h-[210px] sm:h-[245px] bg-gradient-to-br from-maroon-700 to-maroon-900 rounded-2xl border-2 border-amber-300/70 shadow-[0_20px_50px_rgba(0,0,0,0.8)] flex flex-col items-center justify-center p-6 transition-transform duration-300 group-hover:scale-105">
+                        <!-- Top Triangular Envelope Flap -->
+                        <div class="envelope-flap absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-maroon-600 to-maroon-800 border-b-2 border-amber-300/50 rounded-t-2xl" style="clip-path: polygon(0 0, 100% 0, 50% 100%);"></div>
+
+                        <!-- Wax Seal Stamp -->
+                        <div class="relative z-10 w-16 h-16 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 border-4 border-maroon-950 shadow-xl flex items-center justify-center text-2xl mb-3 group-hover:rotate-12 transition-transform">
+                            🔒
+                        </div>
+
+                        <div class="relative z-10 px-5 py-2 rounded-xl bg-maroon-950/90 border-2 border-rose-400 shadow-lg">
+                            <span class="font-tech font-bold text-xl sm:text-2xl text-rose-200 tracking-wide">
+                                ความลับห้ามเปิด
+                            </span>
+                        </div>
+                        <span class="relative z-10 mt-2 font-mono text-xs text-amber-200/90">
+                            (แตะที่ซองจดหมายเพื่อเปิด)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 2. AUTO-OPEN PHOTO (0.5s) + REAL-TIME FIRE BURN STAGE (1.0s) -->
+                <div id="secret-burn-stage" class="hidden relative w-[290px] sm:w-[340px] h-[390px] sm:h-[440px] items-center justify-center">
+                    <!-- Canvas renders เมด.jpg for 0.5s then burns it away completely in 1.0s -->
+                    <canvas id="secret-burn-canvas" width="360" height="460" class="w-full h-full rounded-2xl shadow-2xl"></canvas>
+
+                    <!-- Status HUD pill during the 1.5s automatic sequence -->
+                    <div id="burn-timer-badge" class="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-rose-600 border border-white font-mono text-xs font-bold text-white shadow-lg whitespace-nowrap">
+                        👁️ กำลังแสดงหลักฐาน (0.5s)...
+                    </div>
+                </div>
+
+                <!-- 3. AFTERMATH FLOATING MESSAGE ("ไม่มีอะไรทั้งนั้น!!!") -->
+                <div id="secret-aftermath-box" class="hidden flex-col items-center justify-center py-10">
+                    <div class="ash-reveal-text font-tech font-bold text-4xl sm:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-rose-300 drop-shadow-[0_6px_25px_rgba(244,63,94,0.65)]">
+                        ไม่มีอะไรทั้งนั้น!!!
+                    </div>
+                    <p class="mt-3 font-mono text-xs text-maroon-200/80">
+                        🔥 ทำลายหลักฐานเป็นเถ้าถ่านเรียบร้อย 100%
+                    </p>
+                    <button onclick="resetSecretLetter()" class="mt-6 px-4 py-2 rounded-full bg-maroon-900/90 hover:bg-maroon-800 border border-maroon-400/50 text-xs font-tech text-maroon-100 transition-colors">
+                        ↺ รีเซ็ตซองจดหมาย (เผื่อเปิดโชว์อีกรอบ)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 5: ARTIST FINALE ("ขอส่งต่อให้พี่ต้นน้ำ")
+         ====================================================================== -->
+    <section id="sec-tonnam" class="relative py-28 px-4 sm:px-6 overflow-hidden border-t-4 border-amber-300/60 bg-gradient-to-br from-[#FFF8F0] via-[#FDE8F3] to-[#E0F2FE] text-slate-900">
+        <!-- Colorful Watercolor / Acrylic Paint Splashes (Artist Studio Theme) -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden">
+            <div class="absolute -top-16 -left-16 w-80 h-80 rounded-full bg-pink-400/35 blur-3xl"></div>
+            <div class="absolute top-1/3 -right-20 w-96 h-96 rounded-full bg-amber-300/40 blur-3xl"></div>
+            <div class="absolute -bottom-20 left-1/4 w-96 h-96 rounded-full bg-sky-400/35 blur-3xl"></div>
+            <div class="absolute bottom-10 right-1/4 w-72 h-72 rounded-full bg-purple-400/30 blur-3xl"></div>
+
+            <!-- Decorative Paint Splatters SVG -->
+            <svg class="absolute top-10 left-8 w-28 h-28 text-rose-500/25 artist-brush-float" viewBox="0 0 100 100" fill="currentColor">
+                <path d="M50 10 C65 8, 72 22, 85 25 C96 28, 92 46, 84 54 C92 68, 78 86, 62 80 C52 94, 32 90, 28 75 C12 76, 8 56, 20 46 C10 32, 24 14, 38 20 C42 12, 46 10, 50 10 Z"/>
+            </svg>
+            <svg class="absolute bottom-12 right-10 w-36 h-36 text-sky-500/25 artist-brush-float" style="animation-delay: 1.2s;" viewBox="0 0 100 100" fill="currentColor">
+                <path d="M45 12 C62 6, 80 18, 86 35 C95 52, 82 75, 65 82 C48 92, 25 84, 16 68 C6 50, 14 28, 30 20 C35 15, 40 13, 45 12 Z"/>
+            </svg>
+        </div>
+
+        <div id="artist-canvas-area" class="max-w-4xl mx-auto relative z-10 text-center" data-motion="elastic-pop">
+            <!-- Artist Tool Badges (Drawing, Stylus, Digital Painting) -->
+            <div class="inline-flex flex-wrap items-center justify-center gap-2 px-5 py-2 rounded-full bg-white/90 border-2 border-slate-900 shadow-md mb-6">
+                <span class="text-lg">🎨</span>
+                <span class="font-artist font-bold text-xs sm:text-sm text-slate-800">
+                    DIGITAL PAINTING • ILLUSTRATION • COLOR &amp; ART STUDIO
+                </span>
+                <span class="text-lg">🖌️</span>
+            </div>
+
+            <!-- Main Handover Headline -->
+            <div class="bg-white/85 backdrop-blur-xl rounded-[2.5rem] border-4 border-slate-900 p-8 sm:p-14 shadow-[0_14px_0_#0f172a] relative">
+                <!-- Floating Artist Palette Corner -->
+                <div class="absolute -top-7 -right-4 sm:-right-7 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-amber-300 border-4 border-slate-900 shadow-lg flex items-center justify-center text-3xl sm:text-4xl rotate-12">
+                    🖌️
+                </div>
+
+                <p class="font-artist font-bold text-base sm:text-xl text-rose-600 mb-2">
+                    จบช่วงสายโค้ดและฮาร์ดแวร์ของพี่ก้องแล้ว...
+                </p>
+
+                <h2 class="font-artist font-bold text-4xl sm:text-6xl md:text-7xl text-transparent bg-clip-text bg-gradient-to-r from-rose-600 via-purple-600 to-sky-600 leading-tight py-2">
+                    ขอส่งต่อให้พี่ต้นน้ำ
+                </h2>
+
+                <p class="mt-4 font-sans text-sm sm:text-lg text-slate-700 max-w-xl mx-auto leading-relaxed">
+                    เตรียมพบกับโลกแห่งศิลปะ การวาดรูป การลงสี และซอฟต์แวร์สายอาร์ตสุดสร้างสรรค์จาก <strong class="text-purple-700">พี่ต้นน้ำ</strong> ได้เลยครับ!
+                </p>
+
+                <!-- Interactive Artist Color Splash Swatches -->
+                <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+                    <span class="font-artist font-bold text-xs text-slate-600 mr-1">แตะจานสีเพื่อสาดสี:</span>
+                    <button onclick="splashArtistColor('#F43F5E')" class="w-9 h-9 rounded-full bg-rose-500 border-3 border-slate-900 shadow-md hover:scale-125 transition-transform" aria-label="สีแดงกุหลาบ"></button>
+                    <button onclick="splashArtistColor('#F59E0B')" class="w-9 h-9 rounded-full bg-amber-500 border-3 border-slate-900 shadow-md hover:scale-125 transition-transform" aria-label="สีเหลืองอำพัน"></button>
+                    <button onclick="splashArtistColor('#10B981')" class="w-9 h-9 rounded-full bg-emerald-500 border-3 border-slate-900 shadow-md hover:scale-125 transition-transform" aria-label="สีเขียวมรกต"></button>
+                    <button onclick="splashArtistColor('#0EA5E9')" class="w-9 h-9 rounded-full bg-sky-500 border-3 border-slate-900 shadow-md hover:scale-125 transition-transform" aria-label="สีฟ้าคราม"></button>
+                    <button onclick="splashArtistColor('#8B5CF6')" class="w-9 h-9 rounded-full bg-violet-500 border-3 border-slate-900 shadow-md hover:scale-125 transition-transform" aria-label="สีม่วงไวโอเล็ต"></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         FULLSCREEN LIGHTBOX MODAL (FOR 2D PHOTOS & 3D PORTFOLIO SCREENS)
+         ====================================================================== -->
+    <div id="photo-lightbox" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4" onclick="closePhotoModal()">
+        <div class="max-w-4xl w-full bg-maroon-950 border-2 border-maroon-400/60 rounded-3xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-3 bg-maroon-900 border-b border-maroon-400/30">
+                <span id="lightbox-caption" class="font-tech font-bold text-sm sm:text-base text-white">รูปภาพ</span>
+                <button onclick="closePhotoModal()" class="w-8 h-8 rounded-full bg-maroon-700 hover:bg-maroon-600 text-white font-bold">✕</button>
+            </div>
+            <div class="p-4 flex items-center justify-center bg-black max-h-[78vh]">
+                <img id="lightbox-img" src="" alt="ภาพขยาย" class="max-h-[72vh] w-auto rounded-xl object-contain">
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         OPTIONAL LOCAL IMAGE FILE RE-LINKER MODAL (FOR SANDBOX PREVIEWING)
+         ====================================================================== -->
+    <div id="local-loader-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4" onclick="closeLocalLoader()">
+        <div class="max-w-xl w-full bg-maroon-950 border-2 border-frost-300/60 rounded-3xl p-6 shadow-2xl text-white" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-tech font-bold text-xl">📁 เชื่อมต่อไฟล์รูปภาพทั้งหมด</h3>
+                <button onclick="closeLocalLoader()" class="w-8 h-8 rounded-full bg-maroon-800 hover:bg-maroon-700 text-white">✕</button>
+            </div>
+            <p class="text-xs text-maroon-200 mb-4 leading-relaxed">
+                กดปุ่มด้านล่างแล้วลากคลุมเลือกไฟล์รูปภาพทั้งหมดในโฟลเดอร์พร้อมกัน (<kbd class="px-1.5 py-0.5 bg-maroon-800 rounded text-frost-300">Ctrl + A</kbd>) ระบบจะจับคู่ชื่อไฟล์ให้อัตโนมัติไม่ว่าจะเป็น <code class="text-frost-300">.jpg</code>, <code class="text-frost-300">.JPG</code> หรือ <code class="text-frost-300">.png</code> ครับ
+            </p>
+            <label id="drop-zone-label" class="block w-full p-5 rounded-2xl border-2 border-dashed border-frost-300/70 hover:border-frost-300 hover:bg-maroon-900/80 text-center cursor-pointer bg-maroon-900/50 transition-all">
+                <div class="text-2xl mb-1">🖼️</div>
+                <span class="font-tech font-bold text-sm sm:text-base text-frost-300 block">คลิกเพื่อเลือกไฟล์รูปภาพทั้งหมด (เลือกทีเดียวหลายไฟล์ได้)</span>
+                <span class="text-[11px] text-maroon-200 mt-1 block">หรือลากไฟล์รูปทั้งหมดมาวางในกรอบนี้ได้เลย</span>
+                <input type="file" accept="image/*" multiple class="hidden" onchange="handleBulkLocalImages(this)">
+            </label>
+            <div id="bulk-load-status" class="mt-3 font-mono text-xs text-emerald-300 text-center"></div>
+            <div id="image-checklist-grid" class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-44 overflow-y-auto text-[11px] font-mono"></div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         JAVASCRIPT ENGINE: MOTION, SNOW, AUDIO, 3D WEBGL, LED SPIRITS, WHEEL & BURN
+         ====================================================================== -->
+    <script>
+        /* ====================================================================
+           1. IMAGE REGISTRY & SMART CASE-INSENSITIVE FILE MATCHER
+           ==================================================================== */
+        const CUSTOM_IMAGE_URLS = {};
+
+        const GALLERY_ITEMS = [
+            { key: "DSCF3207.jpg", title: "พี่ก้อง — ชุดช็อปแดงเลือดหมูเตรียมวิศวะ" },
+            { key: "กีฬาสี01.jpg", title: "เบื้องหลังงานกีฬาสีกับเพื่อนร่วมอุดมการณ์" },
+            { key: "Kobe01 (1).jpg", title: "รวมพลังแก๊งเพื่อน ณ วัดพระธาตุดอยกองมู" },
+            { key: "บัวตอง4.jpg", title: "ทริปทุ่งบัวตองดอยแม่อูคอ 1,600 เมตร" },
+            { key: "file_00000000e8b48211a72755bd4a8463d2.png", title: "ทุ่งดอกบัวตองกับตัวละครโปรดสายเกม" },
+            { key: "DSCF3102.jpg", title: "น้องแมวเหมียวผู้ช่วยตรวจบั๊กประจำบ้าน" }
+        ];
+
+        const PORTFOLIO_PROJECTS = [
+            {
+                key: "Screenshot 2026-12-15 015710.jpg",
+                title: "1. สุ่มให้502",
+                desc: "ทำเว็บสุ่มให้ 5/2 โดยเฉพาะ"
+            },
+            {
+                key: "Screenshot 2026-12-15 020112.jpg",
+                title: "2. เช็คสีแบบรีบ",
+                desc: "เว็บเช็คชื่อกีฬาสีที่ทำภายใน 15 นาที"
+            },
+            {
+                key: "Screenshot 2026-12-15 020316.jpg",
+                title: "3. U-NaiDe",
+                desc: "เว็บตามหามหาลัย"
+            }
+        ];
+
+        const ALL_EXPECTED_FILES = [
+            "DSCF3207.jpg",
+            "กีฬาสี01.jpg",
+            "Kobe01 (1).jpg",
+            "บัวตอง4.jpg",
+            "file_00000000e8b48211a72755bd4a8463d2.png",
+            "DSCF3102.jpg",
+            "Screenshot 2026-12-15 015710.jpg",
+            "Screenshot 2026-12-15 020112.jpg",
+            "Screenshot 2026-12-15 020316.jpg",
+            "Screenshot 2026-12-13 215122.jpg",
+            "Screenshot 2026-12-13 215837.jpg",
+            "เมด.jpg"
+        ];
+
+        /**
+         * Normalizes a filename to lowercase without extension (and removes duplicate _2 suffixes)
+         * so "DSCF3207.JPG", "dscf3207.jpg", and "DSCF3207_2.jpg" all map to "dscf3207".
+         */
+        function normalizeBaseName(filename) {
+            let base = filename.split(/[\\/]/).pop().replace(/\.[^/.]+$/, "").toLowerCase().trim();
+            base = base.replace(/_2$/, "");
+            if (base === "image_ce6667") base = "screenshot 2026-12-15 020316";
+            return base;
+        }
+
+        function resolveImageSrc(filename) {
+            const norm = normalizeBaseName(filename);
+            return CUSTOM_IMAGE_URLS[norm] || CUSTOM_IMAGE_URLS[filename] || filename;
+        }
+
+        function renderImageChecklist() {
+            const grid = document.getElementById("image-checklist-grid");
+            if (!grid) return;
+            grid.innerHTML = ALL_EXPECTED_FILES.map((fname) => {
+                const norm = normalizeBaseName(fname);
+                const loaded = Boolean(CUSTOM_IMAGE_URLS[norm]);
+                return `<div class="px-2 py-1 rounded-lg border ${loaded ? "bg-emerald-950/70 border-emerald-500/50 text-emerald-200" : "bg-maroon-900/50 border-maroon-500/30 text-maroon-200/80"} truncate">
+                    ${loaded ? "✅" : "⏳"} ${fname}
+                </div>`;
+            }).join("");
+        }
+
+        /**
+         * Tries alternative extensions (.JPG, .png, .PNG, .jpeg) automatically before
+         * falling back to a procedural SVG card so local files with uppercase extensions still load!
+         */
+        function attachImageFallbacks() {
+            const altExts = [".JPG", ".png", ".PNG", ".jpeg", ".JPEG"];
+            document.querySelectorAll("img[data-img-key]").forEach((img) => {
+                const origKey = img.getAttribute("data-img-key");
+                const baseWithoutExt = origKey.replace(/\.[^/.]+$/, "");
+                let attempt = 0;
+
+                img.onload = function () {
+                    const norm = normalizeBaseName(origKey);
+                    if (!CUSTOM_IMAGE_URLS[norm]) {
+                        CUSTOM_IMAGE_URLS[norm] = img.currentSrc || img.src;
+                    }
+                };
+
+                img.onerror = function () {
+                    const norm = normalizeBaseName(origKey);
+                    if (CUSTOM_IMAGE_URLS[norm]) {
+                        img.onerror = null;
+                        img.src = CUSTOM_IMAGE_URLS[norm];
+                        return;
+                    }
+                    if (attempt < altExts.length) {
+                        const nextSrc = baseWithoutExt + altExts[attempt++];
+                        img.src = nextSrc;
+                        return;
+                    }
+
+                    const label = img.getAttribute("alt") || origKey;
+                    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+                        <defs>
+                            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#4A0D18"/>
+                                <stop offset="100%" stop-color="#180509"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="600" height="400" fill="url(#g)"/>
+                        <rect x="18" y="18" width="564" height="364" rx="20" fill="none" stroke="#F8B4C0" stroke-width="2" stroke-dasharray="8 6"/>
+                        <text x="300" y="182" text-anchor="middle" fill="#FFF9FA" font-family="sans-serif" font-weight="bold" font-size="22">${label}</text>
+                        <text x="300" y="218" text-anchor="middle" fill="#BAE6FD" font-family="monospace" font-size="14">กดปุ่ม "📁 เลือกรูปภาพ" ด้านบนขวาเพื่อแสดงรูป</text>
+                    </svg>`;
+                    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+                    img.onerror = null;
+                    img.src = URL.createObjectURL(blob);
+                };
+            });
+        }
+
+        /* ====================================================================
+           2. TONE.JS PROCEDURAL SOUND EFFECTS ENGINE (7.1)
+           ==================================================================== */
+        let sfxEnabled = false;
+        let polySynth = null;
+        let membraneSynth = null;
+        let noiseSynth = null;
+
+        async function toggleAudioSFX() {
+            const icon = document.getElementById("audio-status-icon");
+            const text = document.getElementById("audio-status-text");
+
+            if (!sfxEnabled) {
+                try {
+                    await Tone.start();
+                    if (!polySynth) {
+                        polySynth = new Tone.PolySynth(Tone.Synth, {
+                            oscillator: { type: "triangle" },
+                            envelope: { attack: 0.01, decay: 0.18, sustain: 0.08, release: 0.4 }
+                        }).toDestination();
+                        polySynth.volume.value = -10;
+
+                        membraneSynth = new Tone.MembraneSynth({
+                            pitchDecay: 0.04,
+                            octaves: 3,
+                            envelope: { attack: 0.005, decay: 0.2, sustain: 0 }
+                        }).toDestination();
+                        membraneSynth.volume.value = -8;
+
+                        noiseSynth = new Tone.NoiseSynth({
+                            noise: { type: "brown" },
+                            envelope: { attack: 0.08, decay: 0.85, sustain: 0.15, release: 0.25 }
+                        }).toDestination();
+                        noiseSynth.volume.value = -12;
+                    }
+                    sfxEnabled = true;
+                    icon.textContent = "🔊";
+                    text.textContent = "เสียง SFX: เปิด";
+                    playTone(["C5", "E5", "G5"]);
+                } catch (err) {
+                    console.warn("Audio init skipped:", err);
+                }
+            } else {
+                sfxEnabled = false;
+                icon.textContent = "🔇";
+                text.textContent = "เปิดเสียง SFX";
+            }
+        }
+
+        document.getElementById("audio-toggle-btn").addEventListener("click", toggleAudioSFX);
+
+        function playTone(notes, dur = "16n") {
+            if (!sfxEnabled || !polySynth) return;
+            try {
+                const now = Tone.now();
+                notes.forEach((n, idx) => polySynth.triggerAttackRelease(n, dur, now + idx * 0.06));
+            } catch (e) {}
+        }
+
+        function playMechanicalClick(pitch = "C2") {
+            if (!sfxEnabled || !membraneSynth) return;
+            try {
+                membraneSynth.triggerAttackRelease(pitch, "32n");
+            } catch (e) {}
+        }
+
+        function playFireBurnSound() {
+            if (!sfxEnabled || !noiseSynth) return;
+            try {
+                noiseSynth.triggerAttackRelease("1.0");
+            } catch (e) {}
+        }
+
+        /* ====================================================================
+           3. WINTER SNOWFALL PARTICLE SYSTEM
+           ==================================================================== */
+        function initSnowfall() {
+            const canvas = document.getElementById("snow-canvas");
+            const ctx = canvas.getContext("2d");
+            let width = (canvas.width = window.innerWidth);
+            let height = (canvas.height = window.innerHeight);
+
+            window.addEventListener("resize", () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            // Subtle, sparse winter flakes ("ไม่เยอะมากแค่พอรู้ว่ามี")
+            const flakeCount = Math.min(48, Math.floor(width / 28));
+            const flakes = Array.from({ length: flakeCount }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: 1.4 + Math.random() * 2.6,
+                speedY: 0.45 + Math.random() * 0.85,
+                drift: (Math.random() - 0.5) * 0.4,
+                phase: Math.random() * Math.PI * 2,
+                opacity: 0.35 + Math.random() * 0.45
+            }));
+
+            function renderSnow() {
+                ctx.clearRect(0, 0, width, height);
+                flakes.forEach((f) => {
+                    f.y += f.speedY;
+                    f.phase += 0.015;
+                    f.x += Math.sin(f.phase) * 0.35 + f.drift;
+
+                    if (f.y > height + 10) {
+                        f.y = -10;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width + 10) f.x = -10;
+                    if (f.x < -10) f.x = width + 10;
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 249, 250, ${f.opacity})`;
+                    ctx.fill();
+                });
+                requestAnimationFrame(renderSnow);
+            }
+            renderSnow();
+        }
+
+        /* ====================================================================
+           4. STEAMING COFFEE CUP CURSOR & SCROLL-DRIVEN 4-STYLE REVEAL ENGINE
+           ==================================================================== */
+        function initCoffeeCursorAndScrollMotions() {
+            const cursor = document.getElementById("coffee-cursor");
+            if (window.matchMedia("(pointer: fine)").matches && cursor) {
+                document.body.classList.add("coffee-cursor-enabled");
+                window.addEventListener("mousemove", (e) => {
+                    cursor.style.transform = `translate(${e.clientX - 18}px, ${e.clientY - 28}px)`;
+                });
+            }
+
+            // IntersectionObserver supporting Fade In-Out (exits smoothly) + 3 One-Way/Dynamic Reveals
+            const motionElements = document.querySelectorAll("[data-motion]");
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    const type = entry.target.getAttribute("data-motion");
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("motion-active");
+                    } else if (type === "fade-io") {
+                        // Fade In-Out specifically fades back out when scrolled out of view!
+                        entry.target.classList.remove("motion-active");
+                    }
+                });
+            }, {
+                threshold: 0.14,
+                rootMargin: "0px 0px -40px 0px"
+            });
+
+            motionElements.forEach((el) => observer.observe(el));
+
+            // Scroll Listener for Coffee Progress Meter, Steam Boost & GitHub -> VS Code Sync Progress
+            let scrollTimeout = null;
+            window.addEventListener("scroll", () => {
+                document.body.classList.add("is-scrolling");
+                clearTimeout(scrollTimeout);
+                scrollTimeout = setTimeout(() => document.body.classList.remove("is-scrolling"), 220);
+
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+
+                const bar = document.getElementById("coffee-scroll-bar");
+                const label = document.getElementById("scroll-percent-label");
+                if (bar) bar.style.height = `${pct}%`;
+                if (label) label.textContent = `${pct}%`;
+
+                // GitHub <-> VS Code progressive connection based on scroll position
+                const bridge = document.getElementById("github-vscode-bridge");
+                if (bridge) {
+                    const rect = bridge.getBoundingClientRect();
+                    const viewH = window.innerHeight;
+                    const progress = Math.min(1, Math.max(0, (viewH - rect.top) / (viewH * 0.72)));
+                    const syncPct = Math.round(progress * 100);
+                    const fillEl = document.getElementById("github-sync-fill");
+                    const pillEl = document.getElementById("sync-status-pill");
+                    if (fillEl) fillEl.style.width = `${syncPct}%`;
+                    if (pillEl) {
+                        pillEl.textContent = syncPct >= 98
+                            ? "✅ CONNECTED • SYNCED 100%"
+                            : `SYNCING... ${syncPct}%`;
+                    }
+                }
+            }, { passive: true });
+        }
+
+        /* ====================================================================
+           5. 3D WEBGL PORTFOLIO SHOWCASE (THREE.JS — RIGHT SIDE OF HERO)
+           ==================================================================== */
+        let portScene, portCamera, portRenderer;
+        let portScreens = [];
+        let activePortIndex = 0;
+        let portTargetRotY = 0;
+        let portCurrentRotY = 0;
+        let portDragging = false;
+        let portPrevX = 0;
+
+        function buildProjectTexture(projIdx, callback) {
+            const proj = PORTFOLIO_PROJECTS[projIdx];
+            const canvas = document.createElement("canvas");
+            canvas.width = 800;
+            canvas.height = 500;
+            const ctx = canvas.getContext("2d");
+
+            const drawFallback = () => {
+                const grad = ctx.createLinearGradient(0, 0, 800, 500);
+                grad.addColorStop(0, "#6E1323");
+                grad.addColorStop(1, "#180509");
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 800, 500);
+
+                ctx.strokeStyle = "#BAE6FD";
+                ctx.lineWidth = 6;
+                ctx.strokeRect(24, 24, 752, 452);
+
+                ctx.fillStyle = "#FFFFFF";
+                ctx.font = "bold 46px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(proj.title, 400, 225);
+
+                ctx.fillStyle = "#F8B4C0";
+                ctx.font = "28px sans-serif";
+                ctx.fillText(proj.desc, 400, 285);
+
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.needsUpdate = true;
+                callback(tex);
+            };
+
+            const img = new Image();
+            img.onload = () => {
+                ctx.drawImage(img, 0, 0, 800, 500);
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.needsUpdate = true;
+                callback(tex);
+            };
+            img.onerror = drawFallback;
+            img.src = resolveImageSrc(proj.key);
+        }
+
+        function initPortfolio3D() {
+            const wrap = document.getElementById("portfolio-3d-wrap");
+            const canvas = document.getElementById("portfolio-3d-canvas");
+            if (!wrap || !canvas || typeof THREE === "undefined") return;
+
+            portScene = new THREE.Scene();
+            portCamera = new THREE.PerspectiveCamera(44, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+            portCamera.position.set(0, 0.35, 5.4);
+
+            portRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            portRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+            portRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            portScene.add(new THREE.AmbientLight(0xffffff, 0.9));
+            const dirLight = new THREE.DirectionalLight(0xbae6fd, 0.8);
+            dirLight.position.set(4, 6, 5);
+            portScene.add(dirLight);
+
+            // Carousel group holding the 3 web portfolio monitors in a 120-degree triangle
+            const carouselGroup = new THREE.Group();
+            portScene.add(carouselGroup);
+
+            const radius = 2.05;
+            PORTFOLIO_PROJECTS.forEach((proj, idx) => {
+                const angle = (idx * Math.PI * 2) / 3;
+                const holder = new THREE.Group();
+                holder.position.set(Math.sin(angle) * radius, 0.15, Math.cos(angle) * radius);
+                holder.rotation.y = angle;
+
+                // Sleek Crimson-Metallic Monitor Bezel
+                const frameGeo = new THREE.BoxGeometry(2.75, 1.82, 0.12);
+                const frameMat = new THREE.MeshStandardMaterial({
+                    color: 0x8f192e,
+                    metalness: 0.45,
+                    roughness: 0.3
+                });
+                const frameMesh = new THREE.Mesh(frameGeo, frameMat);
+                holder.add(frameMesh);
+
+                // Screen Plane
+                const screenGeo = new THREE.PlaneGeometry(2.56, 1.62);
+                const screenMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                const screenMesh = new THREE.Mesh(screenGeo, screenMat);
+                screenMesh.position.z = 0.07;
+                holder.add(screenMesh);
+
+                buildProjectTexture(idx, (tex) => {
+                    screenMat.map = tex;
+                    screenMat.needsUpdate = true;
+                });
+
+                holder.userData = { screenMesh, idx };
+                carouselGroup.add(holder);
+                portScreens.push(holder);
+            });
+
+            portScene.userData.carousel = carouselGroup;
+
+            // Drag rotation controls
+            canvas.addEventListener("mousedown", (e) => {
+                portDragging = true;
+                portPrevX = e.clientX;
+            });
+            window.addEventListener("mousemove", (e) => {
+                if (!portDragging) return;
+                const dx = e.clientX - portPrevX;
+                portPrevX = e.clientX;
+                portTargetRotY += dx * 0.008;
+            });
+            window.addEventListener("mouseup", () => {
+                portDragging = false;
+            });
+
+            canvas.addEventListener("touchstart", (e) => {
+                if (e.touches.length > 0) {
+                    portDragging = true;
+                    portPrevX = e.touches[0].clientX;
+                }
+            }, { passive: true });
+            canvas.addEventListener("touchmove", (e) => {
+                if (!portDragging || e.touches.length === 0) return;
+                const dx = e.touches[0].clientX - portPrevX;
+                portPrevX = e.touches[0].clientX;
+                portTargetRotY += dx * 0.009;
+            }, { passive: true });
+            canvas.addEventListener("touchend", () => {
+                portDragging = false;
+            });
+
+            window.addEventListener("resize", () => {
+                if (!wrap || !portRenderer || !portCamera) return;
+                portCamera.aspect = wrap.clientWidth / wrap.clientHeight;
+                portCamera.updateProjectionMatrix();
+                portRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+            });
+        }
+
+        function focusPortfolio3D(index) {
+            activePortIndex = index;
+            portTargetRotY = -(index * Math.PI * 2) / 3;
+
+            const proj = PORTFOLIO_PROJECTS[index];
+            document.getElementById("proj-3d-title").textContent = proj.title;
+            document.getElementById("proj-3d-desc").textContent = proj.desc;
+
+            document.querySelectorAll(".proj-pill").forEach((pill, i) => {
+                if (i === index) {
+                    pill.classList.remove("bg-maroon-950/80", "border-maroon-400/30");
+                    pill.classList.add("bg-maroon-600", "border-frost-300/60");
+                } else {
+                    pill.classList.add("bg-maroon-950/80", "border-maroon-400/30");
+                    pill.classList.remove("bg-maroon-600", "border-frost-300/60");
+                }
+            });
+
+            playTone(["E5", "B5"]);
+        }
+
+        /* ====================================================================
+           6. HARDWARE SWITCH & 3D IOT MODELS (PCB, ARDUINO Q, ROBOT CAR — NO LABELS)
+           ==================================================================== */
+        let hardwarePoweredOn = false;
+        let iotScene, iotCamera, iotRenderer;
+        let iotGroup, pcbModel, arduinoModel, robotModel;
+        let iotTargetTheta = 0.25;
+        let iotCurrentTheta = 0.25;
+        let iotTargetPhi = 0.35;
+        let iotCurrentPhi = 0.35;
+        let iotTargetLook = new THREE.Vector3(0, 0.2, 0);
+        let iotCurrentLook = new THREE.Vector3(0, 0.2, 0);
+        let iotTargetDist = 7.2;
+        let iotCurrentDist = 7.2;
+        let iotDragging = false;
+        let iotPrevX = 0;
+        let iotPrevY = 0;
+
+        function toggleHardwareSystem() {
+            hardwarePoweredOn = !hardwarePoweredOn;
+            const sw = document.getElementById("hardware-toggle-switch");
+            const dot = document.getElementById("hw-status-dot");
+            const txt = document.getElementById("hw-status-text");
+            const stage = document.getElementById("iot-stage");
+
+            sw.setAttribute("aria-pressed", String(hardwarePoweredOn));
+            if (hardwarePoweredOn) {
+                sw.classList.add("hw-switch-on");
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping";
+                txt.textContent = "สถานะ: HARDWARE ON ⚡ จ่ายไฟเข้าสู่ระบบ IoT เรียบร้อย!";
+                stage.classList.remove("opacity-55", "scale-[0.98]");
+                stage.classList.add("opacity-100", "scale-100");
+                playMechanicalClick("G1");
+                playTone(["C4", "G4", "C5", "E5"]);
+
+                setTimeout(() => {
+                    stage.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 320);
+            } else {
+                sw.classList.remove("hw-switch-on");
+                dot.className = "w-2.5 h-2.5 rounded-full bg-slate-500";
+                txt.textContent = "สถานะ: รอการโยกสวิตช์ HARDWARE (กดเพื่อเปิดไฟเลี้ยงระบบ IoT)";
+                stage.classList.add("opacity-55", "scale-[0.98]");
+                stage.classList.remove("opacity-100", "scale-100");
+                playMechanicalClick("C1");
+            }
+        }
+
+        function initIot3DWorkbench() {
+            const wrap = document.getElementById("iot-3d-container");
+            const canvas = document.getElementById("iot-3d-canvas");
+            if (!wrap || !canvas || typeof THREE === "undefined") return;
+
+            iotScene = new THREE.Scene();
+            iotCamera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+
+            iotRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            iotRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+            iotRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Studio Engineering Lighting
+            iotScene.add(new THREE.AmbientLight(0xffffff, 0.7));
+            const keyLight = new THREE.DirectionalLight(0xfff1f2, 1.0);
+            keyLight.position.set(5, 8, 6);
+            iotScene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+            rimLight.position.set(-6, 4, -5);
+            iotScene.add(rimLight);
+
+            // Subtle Grid Floor
+            const gridHelper = new THREE.GridHelper(12, 24, 0x8f192e, 0x3a0b14);
+            gridHelper.position.y = -0.8;
+            iotScene.add(gridHelper);
+
+            iotGroup = new THREE.Group();
+            iotScene.add(iotGroup);
+
+            // ----------------------------------------------------------------
+            // MODEL 1 (LEFT): CUSTOM PCB CIRCUIT BOARD (NO TEXT LABELS)
+            // ----------------------------------------------------------------
+            pcbModel = new THREE.Group();
+            pcbModel.position.set(-2.7, 0.1, 0.2);
+
+            const pcbBase = new THREE.Mesh(
+                new THREE.BoxGeometry(1.9, 0.1, 1.4),
+                new THREE.MeshStandardMaterial({ color: 0x7a1123, roughness: 0.35, metalness: 0.2 })
+            );
+            pcbModel.add(pcbBase);
+
+            // Gold IC Microchips & Capacitors
+            const chipMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.4 });
+            const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2 });
+
+            const mainIc = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.55), chipMat);
+            mainIc.position.set(0, 0.1, 0);
+            pcbModel.add(mainIc);
+
+            for (let i = -2; i <= 2; i++) {
+                const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.24, 16), goldMat);
+                cap.position.set(i * 0.3, 0.16, -0.45);
+                pcbModel.add(cap);
+            }
+            // Gold circuit trace strips
+            const trace1 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.02, 0.06), goldMat);
+            trace1.position.set(0, 0.06, 0.42);
+            pcbModel.add(trace1);
+
+            iotGroup.add(pcbModel);
+
+            // ----------------------------------------------------------------
+            // MODEL 2 (CENTER): ARDUINO Q BOARD (NO TEXT LABELS)
+            // ----------------------------------------------------------------
+            arduinoModel = new THREE.Group();
+            arduinoModel.position.set(0, 0.15, -0.3);
+
+            const ardBoard = new THREE.Mesh(
+                new THREE.BoxGeometry(2.1, 0.1, 1.5),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.15 })
+            );
+            arduinoModel.add(ardBoard);
+
+            // Silver USB Port & Power Barrel Jack
+            const silverMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
+            const usbPort = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.34, 0.42), silverMat);
+            usbPort.position.set(-0.92, 0.22, -0.32);
+            arduinoModel.add(usbPort);
+
+            const barrelJack = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.3, 0.34), chipMat);
+            barrelJack.position.set(-0.92, 0.2, 0.38);
+            arduinoModel.add(barrelJack);
+
+            // Long DIP Microcontroller Chip
+            const dipChip = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 0.28), chipMat);
+            dipChip.position.set(0.25, 0.11, 0.15);
+            arduinoModel.add(dipChip);
+
+            // Black Female Pin Headers along Top & Bottom
+            const headerTop = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.22, 0.12), chipMat);
+            headerTop.position.set(0.15, 0.15, -0.62);
+            arduinoModel.add(headerTop);
+
+            const headerBot = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.22, 0.12), chipMat);
+            headerBot.position.set(0.15, 0.15, 0.62);
+            arduinoModel.add(headerBot);
+
+            // Glowing Power Status LED on Arduino Q
+            const ardLed = new THREE.Mesh(
+                new THREE.SphereGeometry(0.06, 12, 12),
+                new THREE.MeshBasicMaterial({ color: 0x4ade80 })
+            );
+            ardLed.position.set(0.75, 0.1, -0.25);
+            arduinoModel.add(ardLed);
+
+            iotGroup.add(arduinoModel);
+
+            // ----------------------------------------------------------------
+            // MODEL 3 (RIGHT): 3D ROBOT CAR (4 WHEELS + ULTRASONIC SENSOR)
+            // ----------------------------------------------------------------
+            robotModel = new THREE.Group();
+            robotModel.position.set(2.7, 0.15, 0.2);
+
+            // Crimson Chassis Deck
+            const chassis = new THREE.Mesh(
+                new THREE.BoxGeometry(1.75, 0.14, 1.15),
+                new THREE.MeshStandardMaterial({ color: 0xb5223c, metalness: 0.35, roughness: 0.3 })
+            );
+            chassis.position.y = 0.25;
+            robotModel.add(chassis);
+
+            // Ultrasonic Distance Sensor Eyes on Front
+            const sensorBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.26, 0.62), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+            sensorBar.position.set(0.86, 0.44, 0);
+            robotModel.add(sensorBar);
+
+            const eyeGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.14, 16);
+            eyeGeo.rotateZ(Math.PI / 2);
+            const eyeL = new THREE.Mesh(eyeGeo, silverMat);
+            eyeL.position.set(0.94, 0.44, -0.17);
+            const eyeR = new THREE.Mesh(eyeGeo, silverMat);
+            eyeR.position.set(0.94, 0.44, 0.17);
+            robotModel.add(eyeL, eyeR);
+
+            // 4 Rubber Tires + Gold Rims
+            const tireGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.18, 20);
+            tireGeo.rotateX(Math.PI / 2);
+            const tireMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+
+            const wheelPositions = [
+                [-0.55, 0.12, -0.66],
+                [0.55, 0.12, -0.66],
+                [-0.55, 0.12, 0.66],
+                [0.55, 0.12, 0.66]
+            ];
+            robotModel.userData.wheels = [];
+            wheelPositions.forEach(([wx, wy, wz]) => {
+                const wheel = new THREE.Mesh(tireGeo, tireMat);
+                wheel.position.set(wx, wy, wz);
+                robotModel.add(wheel);
+                robotModel.userData.wheels.push(wheel);
+            });
+
+            iotGroup.add(robotModel);
+
+            // Drag Controls
+            canvas.addEventListener("mousedown", (e) => {
+                iotDragging = true;
+                iotPrevX = e.clientX;
+                iotPrevY = e.clientY;
+            });
+            window.addEventListener("mousemove", (e) => {
+                if (!iotDragging) return;
+                iotTargetTheta -= (e.clientX - iotPrevX) * 0.008;
+                iotTargetPhi = Math.max(0.08, Math.min(1.15, iotTargetPhi + (e.clientY - iotPrevY) * 0.006));
+                iotPrevX = e.clientX;
+                iotPrevY = e.clientY;
+            });
+            window.addEventListener("mouseup", () => {
+                iotDragging = false;
+            });
+
+            canvas.addEventListener("touchstart", (e) => {
+                if (e.touches.length > 0) {
+                    iotDragging = true;
+                    iotPrevX = e.touches[0].clientX;
+                    iotPrevY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+            canvas.addEventListener("touchmove", (e) => {
+                if (!iotDragging || e.touches.length === 0) return;
+                iotTargetTheta -= (e.touches[0].clientX - iotPrevX) * 0.009;
+                iotTargetPhi = Math.max(0.08, Math.min(1.15, iotTargetPhi + (e.touches[0].clientY - iotPrevY) * 0.006));
+                iotPrevX = e.touches[0].clientX;
+                iotPrevY = e.touches[0].clientY;
+            }, { passive: true });
+            canvas.addEventListener("touchend", () => {
+                iotDragging = false;
+            });
+
+            window.addEventListener("resize", () => {
+                if (!wrap || !iotRenderer || !iotCamera) return;
+                iotCamera.aspect = wrap.clientWidth / wrap.clientHeight;
+                iotCamera.updateProjectionMatrix();
+                iotRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+            });
+        }
+
+        function focusIotModel(which) {
+            playTone(["G4", "D5"]);
+            if (which === "all") {
+                iotTargetLook.set(0, 0.2, 0);
+                iotTargetTheta = 0.25;
+                iotTargetPhi = 0.35;
+                iotTargetDist = 7.2;
+            } else if (which === "pcb") {
+                iotTargetLook.set(-2.7, 0.1, 0.2);
+                iotTargetTheta = 0.15;
+                iotTargetPhi = 0.45;
+                iotTargetDist = 3.2;
+            } else if (which === "arduino") {
+                iotTargetLook.set(0, 0.15, -0.3);
+                iotTargetTheta = 0;
+                iotTargetPhi = 0.45;
+                iotTargetDist = 3.2;
+            } else if (which === "robot") {
+                iotTargetLook.set(2.7, 0.2, 0.2);
+                iotTargetTheta = -0.35;
+                iotTargetPhi = 0.32;
+                iotTargetDist = 3.4;
+            }
+        }
+
+        /* ====================================================================
+           7. 5-LED INTERACTIVE CIRCUIT WITH FRAMELESS "วิญญาณโค้ด" (CODE SPIRITS)
+           ==================================================================== */
+        const LED_CONFIGS = [
+            {
+                pin: "D2",
+                colorName: "RED",
+                state: false,
+                onBg: "bg-red-500",
+                offBg: "bg-red-950/90",
+                shadow: "0 0 38px #ef4444, 0 0 75px rgba(239,68,68,0.85)",
+                spiritColor: "#FCA5A5",
+                spiritGlow: "0 0 14px rgba(239,68,68,0.95), 0 0 28px rgba(248,113,113,0.75)",
+                onCode: "digitalWrite(D2, HIGH); // RED_ON",
+                offCode: "digitalWrite(D2, LOW);  // RED_OFF",
+                note: "C5"
+            },
+            {
+                pin: "D3",
+                colorName: "GREEN",
+                state: false,
+                onBg: "bg-emerald-400",
+                offBg: "bg-emerald-950/90",
+                shadow: "0 0 38px #34d399, 0 0 75px rgba(52,211,153,0.85)",
+                spiritColor: "#6EE7B7",
+                spiritGlow: "0 0 14px rgba(16,185,129,0.95), 0 0 28px rgba(52,211,153,0.75)",
+                onCode: "analogWrite(D3, 255); // GREEN_ON",
+                offCode: "analogWrite(D3, 0);   // GREEN_OFF",
+                note: "E5"
+            },
+            {
+                pin: "D4",
+                colorName: "BLUE",
+                state: false,
+                onBg: "bg-sky-400",
+                offBg: "bg-sky-950/90",
+                shadow: "0 0 38px #38bdf8, 0 0 75px rgba(56,189,248,0.85)",
+                spiritColor: "#7DD3FC",
+                spiritGlow: "0 0 14px rgba(14,165,233,0.95), 0 0 28px rgba(56,189,248,0.75)",
+                onCode: "GPIO_SET(PIN_D4, 1);  // BLUE_ON",
+                offCode: "GPIO_CLR(PIN_D4, 0);  // BLUE_OFF",
+                note: "G5"
+            },
+            {
+                pin: "D5",
+                colorName: "RED",
+                state: false,
+                onBg: "bg-red-500",
+                offBg: "bg-red-950/90",
+                shadow: "0 0 38px #ef4444, 0 0 75px rgba(239,68,68,0.85)",
+                spiritColor: "#FCA5A5",
+                spiritGlow: "0 0 14px rgba(239,68,68,0.95), 0 0 28px rgba(248,113,113,0.75)",
+                onCode: "PORTB |= (1 << PB5);  // RED_HIGH",
+                offCode: "PORTB &= ~(1 << PB5); // RED_LOW",
+                note: "A5"
+            },
+            {
+                pin: "D6",
+                colorName: "GREEN",
+                state: false,
+                onBg: "bg-emerald-400",
+                offBg: "bg-emerald-950/90",
+                shadow: "0 0 38px #34d399, 0 0 75px rgba(52,211,153,0.85)",
+                spiritColor: "#6EE7B7",
+                spiritGlow: "0 0 14px rgba(16,185,129,0.95), 0 0 28px rgba(52,211,153,0.75)",
+                onCode: "led[4].emit(true);    // GREEN_ON",
+                offCode: "led[4].emit(false);   // GREEN_OFF",
+                note: "C6"
+            }
+        ];
+
+        function spawnCodeSpirit(ledIdx, isOn) {
+            const layer = document.getElementById("code-spirits-layer");
+            const unit = document.getElementById(`led-bulb-${ledIdx}`);
+            if (!layer || !unit) return;
+
+            const layerRect = layer.getBoundingClientRect();
+            const bulbRect = unit.getBoundingClientRect();
+
+            const cfg = LED_CONFIGS[ledIdx];
+            const spirit = document.createElement("div");
+            spirit.className = "code-spirit text-xs sm:text-sm";
+            spirit.textContent = isOn ? cfg.onCode : cfg.offCode;
+            spirit.style.left = `${bulbRect.left - layerRect.left + bulbRect.width / 2}px`;
+            spirit.style.top = `${bulbRect.top - layerRect.top}px`;
+            spirit.style.color = isOn ? cfg.spiritColor : "#CBD5E1";
+            spirit.style.textShadow = isOn ? cfg.spiritGlow : "0 0 10px rgba(203,213,225,0.6)";
+            spirit.style.setProperty("--drift-x", `${(Math.random() - 0.5) * 36}px`);
+
+            layer.appendChild(spirit);
+            setTimeout(() => spirit.remove(), 3450);
+        }
+
+        function applyLedVisual(idx) {
+            const cfg = LED_CONFIGS[idx];
+            const bulb = document.getElementById(`led-bulb-${idx}`);
+            const btn = document.getElementById(`led-btn-${idx}`);
+            if (!bulb || !btn) return;
+
+            if (cfg.state) {
+                bulb.classList.remove(cfg.offBg);
+                bulb.classList.add(cfg.onBg);
+                bulb.style.boxShadow = cfg.shadow;
+                btn.textContent = "สถานะ: ON (กดปิด)";
+            } else {
+                bulb.classList.remove(cfg.onBg);
+                bulb.classList.add(cfg.offBg);
+                bulb.style.boxShadow = "none";
+                btn.textContent = "กดเปิด / ปิด";
+            }
+        }
+
+        function toggleSingleLed(idx) {
+            LED_CONFIGS[idx].state = !LED_CONFIGS[idx].state;
+            applyLedVisual(idx);
+            spawnCodeSpirit(idx, LED_CONFIGS[idx].state);
+            playMechanicalClick("G2");
+            playTone([LED_CONFIGS[idx].note]);
+        }
+
+        function setAllLeds(targetState) {
+            LED_CONFIGS.forEach((cfg, idx) => {
+                setTimeout(() => {
+                    if (cfg.state !== targetState) {
+                        cfg.state = targetState;
+                        applyLedVisual(idx);
+                        spawnCodeSpirit(idx, targetState);
+                        playTone([cfg.note]);
+                    }
+                }, idx * 90);
+            });
+        }
+
+        /* ====================================================================
+           8. SOFTWARE BUTTON, CLUSTER 1-12 SPIN WHEEL & AUTO-FALLING TETRIS
+           ==================================================================== */
+        function activateSoftwareStage() {
+            playTone(["C5", "E5", "G5", "C6"]);
+            const anchor = document.getElementById("software-stage-anchor");
+            if (anchor) {
+                anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        }
+
+        // 12-Segment Spin Wheel (Cluster 1 to Cluster 12)
+        const CLUSTERS = Array.from({ length: 12 }, (_, i) => `Cluster ${i + 1}`);
+        const WHEEL_COLORS = [
+            "#8F192E", "#1E293B", "#B5223C", "#334155",
+            "#7A1123", "#0F172A", "#9E192D", "#1E293B",
+            "#B5223C", "#334155", "#6E1323", "#0F172A"
+        ];
+        let wheelAngle = 0;
+        let wheelSpinning = false;
+
+        function drawClusterWheel() {
+            const canvas = document.getElementById("cluster-wheel-canvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = cx - 8;
+            const arc = (Math.PI * 2) / 12;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < 12; i++) {
+                const start = wheelAngle + i * arc;
+                const end = start + arc;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, start, end);
+                ctx.closePath();
+                ctx.fillStyle = WHEEL_COLORS[i];
+                ctx.fill();
+                ctx.strokeStyle = "#F8B4C0";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Draw Cluster Label radially
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(start + arc / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = i % 2 === 0 ? "#FFF9FA" : "#BAE6FD";
+                ctx.font = "bold 17px 'Chakra Petch', sans-serif";
+                ctx.fillText(CLUSTERS[i], radius - 18, 6);
+                ctx.restore();
+            }
+        }
+
+        function spinClusterWheel() {
+            if (wheelSpinning) return;
+            wheelSpinning = true;
+
+            const resultBox = document.getElementById("wheel-result-box");
+            resultBox.textContent = "กำลังสุ่ม Cluster...";
+
+            const extraSpins = 6 + Math.random() * 4;
+            const targetAngle = wheelAngle + extraSpins * Math.PI * 2 + Math.random() * Math.PI * 2;
+            const startAngle = wheelAngle;
+            const duration = 4200;
+            const startTime = performance.now();
+            let lastTickSegment = -1;
+
+            function animateWheel(now) {
+                const elapsed = now - startTime;
+                const t = Math.min(1, elapsed / duration);
+                // Cubic ease-out deceleration
+                const ease = 1 - Math.pow(1 - t, 3);
+                wheelAngle = startAngle + (targetAngle - startAngle) * ease;
+                drawClusterWheel();
+
+                // Peg tick sound every time a segment passes top pointer (-PI/2)
+                const arc = (Math.PI * 2) / 12;
+                const normalized = (((-Math.PI / 2 - wheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                const currentSeg = Math.floor(normalized / arc);
+                if (currentSeg !== lastTickSegment) {
+                    lastTickSegment = currentSeg;
+                    playMechanicalClick("G3");
+                }
+
+                if (t < 1) {
+                    requestAnimationFrame(animateWheel);
+                } else {
+                    wheelSpinning = false;
+                    const winner = CLUSTERS[currentSeg];
+                    resultBox.innerHTML = `🎉 ได้รับ: <span class="text-white underline decoration-maroon-400">${winner}</span>`;
+                    playTone(["C5", "E5", "G5", "C6"]);
+                }
+            }
+            requestAnimationFrame(animateWheel);
+        }
+
+        // Auto-Falling Tetris Animation beside the Wheel
+        function initAutoTetris() {
+            const canvas = document.getElementById("tetris-canvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+
+            const COLS = 10;
+            const ROWS = 18;
+            const BLOCK = 21;
+            const SHAPES = [
+                { matrix: [[1, 1, 1, 1]], color: "#38BDF8" },
+                { matrix: [[1, 1], [1, 1]], color: "#FACC15" },
+                { matrix: [[0, 1, 0], [1, 1, 1]], color: "#C084FC" },
+                { matrix: [[1, 0, 0], [1, 1, 1]], color: "#FB7185" },
+                { matrix: [[0, 0, 1], [1, 1, 1]], color: "#F97316" },
+                { matrix: [[0, 1, 1], [1, 1, 0]], color: "#34D399" }
+            ];
+
+            let board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+            let piece = null;
+
+            function spawnPiece() {
+                const tpl = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+                const maxCol = COLS - tpl.matrix[0].length;
+                piece = {
+                    matrix: tpl.matrix,
+                    color: tpl.color,
+                    x: Math.floor(Math.random() * (maxCol + 1)),
+                    y: 0
+                };
+            }
+
+            function collides(px, py) {
+                for (let r = 0; r < piece.matrix.length; r++) {
+                    for (let c = 0; c < piece.matrix[r].length; c++) {
+                        if (!piece.matrix[r][c]) continue;
+                        const nx = px + c;
+                        const ny = py + r;
+                        if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+                        if (ny >= 0 && board[ny][nx]) return true;
+                    }
+                }
+                return false;
+            }
+
+            function mergeAndClear() {
+                for (let r = 0; r < piece.matrix.length; r++) {
+                    for (let c = 0; c < piece.matrix[r].length; c++) {
+                        if (piece.matrix[r][c] && piece.y + r >= 0) {
+                            board[piece.y + r][piece.x + c] = piece.color;
+                        }
+                    }
+                }
+                // Clear completed lines
+                board = board.filter((row) => row.some((cell) => !cell));
+                while (board.length < ROWS) {
+                    board.unshift(Array(COLS).fill(null));
+                }
+                // Reset board smoothly if stacked near top
+                if (board[2].some((cell) => cell !== null)) {
+                    board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+                }
+            }
+
+            spawnPiece();
+            let lastDrop = 0;
+
+            function renderTetris(now) {
+                if (now - lastDrop > 210) {
+                    lastDrop = now;
+                    if (!collides(piece.x, piece.y + 1)) {
+                        piece.y += 1;
+                    } else {
+                        mergeAndClear();
+                        spawnPiece();
+                    }
+                }
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Subtle grid lines
+                ctx.strokeStyle = "rgba(248, 180, 192, 0.08)";
+                ctx.lineWidth = 1;
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        ctx.strokeRect(c * BLOCK + 5, r * BLOCK + 2, BLOCK, BLOCK);
+                        if (board[r][c]) {
+                            ctx.fillStyle = board[r][c];
+                            ctx.fillRect(c * BLOCK + 6, r * BLOCK + 3, BLOCK - 2, BLOCK - 2);
+                        }
+                    }
+                }
+
+                // Active falling piece
+                if (piece) {
+                    ctx.fillStyle = piece.color;
+                    for (let r = 0; r < piece.matrix.length; r++) {
+                        for (let c = 0; c < piece.matrix[r].length; c++) {
+                            if (piece.matrix[r][c]) {
+                                ctx.fillRect((piece.x + c) * BLOCK + 6, (piece.y + r) * BLOCK + 3, BLOCK - 2, BLOCK - 2);
+                            }
+                        }
+                    }
+                }
+
+                requestAnimationFrame(renderTetris);
+            }
+            requestAnimationFrame(renderTetris);
+        }
+
+        /* ====================================================================
+           9. SECRET LETTER ("ความลับห้ามเปิด"):
+              AUTO-OPEN -> 0.5s PHOTO DISPLAY (เมด.jpg) -> 1.0s REALISTIC FIRE BURN -> "ไม่มีอะไรทั้งนั้น!!!"
+           ==================================================================== */
+        let secretSequenceRunning = false;
+
+        function buildMaidFallbackCanvas(w, h) {
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext("2d");
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, "#8F192E");
+            grad.addColorStop(1, "#180509");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = "#FACC15";
+            ctx.lineWidth = 6;
+            ctx.strokeRect(16, 16, w - 32, h - 32);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "bold 28px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("เมด.jpg (ความลับ!)", w / 2, h / 2 - 10);
+            ctx.fillStyle = "#BAE6FD";
+            ctx.font = "16px monospace";
+            ctx.fillText("[วางไฟล์ เมด.jpg ในโฟลเดอร์เดียวกัน]", w / 2, h / 2 + 25);
+            return c;
+        }
+
+        function triggerSecretLetterSequence() {
+            if (secretSequenceRunning) return;
+            secretSequenceRunning = true;
+
+            const envelopeBox = document.getElementById("secret-envelope-box");
+            const burnStage = document.getElementById("secret-burn-stage");
+            const aftermathBox = document.getElementById("secret-aftermath-box");
+            const badge = document.getElementById("burn-timer-badge");
+            const canvas = document.getElementById("secret-burn-canvas");
+            const ctx = canvas.getContext("2d");
+
+            // Step 1: Flip open envelope flap automatically
+            envelopeBox.classList.add("envelope-opened");
+            playTone(["G4", "C5", "E5"]);
+
+            // Load เมด.jpg (or fallback)
+            let photoSource = null;
+            const img = new Image();
+            img.onload = () => { photoSource = img; };
+            img.onerror = () => { photoSource = buildMaidFallbackCanvas(canvas.width, canvas.height); };
+            img.src = resolveImageSrc("เมด.jpg");
+
+            setTimeout(() => {
+                envelopeBox.classList.add("hidden");
+                burnStage.classList.remove("hidden");
+                burnStage.classList.add("flex");
+                aftermathBox.classList.add("hidden");
+
+                const W = canvas.width;
+                const H = canvas.height;
+                const showStart = performance.now();
+                const SHOW_DURATION = 500;  // Exact 0.5 seconds display
+                const BURN_DURATION = 1000; // Exact 1.0 second burn away
+
+                let burnSoundTriggered = false;
+                const embers = [];
+
+                function drawPhotoCover(source) {
+                    if (!source) return;
+                    const sw = source.width || W;
+                    const sh = source.height || H;
+                    const scale = Math.max(W / sw, H / sh);
+                    const dw = sw * scale;
+                    const dh = sh * scale;
+                    ctx.drawImage(source, (W - dw) / 2, (H - dh) / 2, dw, dh);
+                }
+
+                function runSequenceFrame(now) {
+                    const elapsed = now - showStart;
+                    ctx.clearRect(0, 0, W, H);
+
+                    if (elapsed < SHOW_DURATION) {
+                        // PHASE A (0.0s -> 0.5s): Display เมด.jpg clearly for 0.5 seconds
+                        const rem = ((SHOW_DURATION - elapsed) / 1000).toFixed(1);
+                        badge.textContent = `👁️ ความลับถูกเปิดเผย! เหลือเวลา ${rem}s`;
+                        badge.className = "absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-rose-600 border border-white font-mono text-xs font-bold text-white shadow-lg whitespace-nowrap";
+                        ctx.save();
+                        drawPhotoCover(photoSource);
+                        ctx.restore();
+                        requestAnimationFrame(runSequenceFrame);
+                    } else if (elapsed < SHOW_DURATION + BURN_DURATION) {
+                        // PHASE B (0.5s -> 1.5s): Burn photo completely away in 1.0 second!
+                        if (!burnSoundTriggered) {
+                            burnSoundTriggered = true;
+                            playFireBurnSound();
+                        }
+
+                        const burnProgress = (elapsed - SHOW_DURATION) / BURN_DURATION; // 0 -> 1
+                        const remBurn = ((SHOW_DURATION + BURN_DURATION - elapsed) / 1000).toFixed(1);
+                        badge.textContent = `🔥 กำลังเผาทำลายหลักฐาน (${remBurn}s)...`;
+                        badge.className = "absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-amber-600 border border-yellow-200 font-mono text-xs font-bold text-white shadow-lg whitespace-nowrap";
+
+                        // Jagged organic fire front sweeping from bottom (y=H) to top (y=-40)
+                        const fireLineY = H - burnProgress * (H + 55);
+
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(W, 0);
+                        for (let x = W; x >= 0; x -= 12) {
+                            const wave = Math.sin(x * 0.045 + burnProgress * 18) * 16 + Math.cos(x * 0.09 - burnProgress * 12) * 10;
+                            ctx.lineTo(x, fireLineY + wave);
+                        }
+                        ctx.closePath();
+                        ctx.clip();
+
+                        drawPhotoCover(photoSource);
+
+                        // Charred brown/black heat gradient right above the flame edge
+                        const charGrad = ctx.createLinearGradient(0, fireLineY - 45, 0, fireLineY + 15);
+                        charGrad.addColorStop(0, "rgba(0,0,0,0)");
+                        charGrad.addColorStop(0.65, "rgba(69, 26, 3, 0.78)");
+                        charGrad.addColorStop(1, "rgba(12, 5, 2, 0.98)");
+                        ctx.fillStyle = charGrad;
+                        ctx.fillRect(0, fireLineY - 45, W, 65);
+                        ctx.restore();
+
+                        // Spawn glowing embers along the active flame edge
+                        for (let i = 0; i < 12; i++) {
+                            const ex = Math.random() * W;
+                            const ey = fireLineY + (Math.random() - 0.5) * 22;
+                            if (ey >= -10 && ey <= H + 10) {
+                                embers.push({
+                                    x: ex,
+                                    y: ey,
+                                    vx: (Math.random() - 0.5) * 2.5,
+                                    vy: -2.2 - Math.random() * 3.6,
+                                    size: 2.5 + Math.random() * 5,
+                                    life: 1
+                                });
+                            }
+                        }
+
+                        // Draw vibrant orange/yellow fire glow along the burning line
+                        if (fireLineY > -20) {
+                            const flameGrad = ctx.createLinearGradient(0, fireLineY - 22, 0, fireLineY + 26);
+                            flameGrad.addColorStop(0, "rgba(239, 68, 68, 0)");
+                            flameGrad.addColorStop(0.45, "rgba(249, 115, 22, 0.92)");
+                            flameGrad.addColorStop(0.7, "rgba(254, 240, 138, 0.98)");
+                            flameGrad.addColorStop(1, "rgba(220, 38, 38, 0)");
+                            ctx.fillStyle = flameGrad;
+                            ctx.fillRect(0, fireLineY - 22, W, 48);
+                        }
+
+                        // Update & draw rising embers
+                        for (let i = embers.length - 1; i >= 0; i--) {
+                            const p = embers[i];
+                            p.x += p.vx;
+                            p.y += p.vy;
+                            p.life -= 0.05;
+                            if (p.life <= 0) {
+                                embers.splice(i, 1);
+                                continue;
+                            }
+                            ctx.beginPath();
+                            ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                            ctx.fillStyle = p.life > 0.5
+                                ? `rgba(254, 240, 138, ${p.life})`
+                                : `rgba(249, 115, 22, ${p.life})`;
+                            ctx.fill();
+                        }
+
+                        requestAnimationFrame(runSequenceFrame);
+                    } else {
+                        // PHASE C (1.5s+): Photo 100% gone -> Reveal "ไม่มีอะไรทั้งนั้น!!!"
+                        burnStage.classList.add("hidden");
+                        burnStage.classList.remove("flex");
+                        aftermathBox.classList.remove("hidden");
+                        aftermathBox.classList.add("flex");
+                        secretSequenceRunning = false;
+                        playTone(["E5", "C5", "G4"]);
+                    }
+                }
+
+                requestAnimationFrame(runSequenceFrame);
+            }, 650);
+        }
+
+        function resetSecretLetter() {
+            const envelopeBox = document.getElementById("secret-envelope-box");
+            const burnStage = document.getElementById("secret-burn-stage");
+            const aftermathBox = document.getElementById("secret-aftermath-box");
+
+            envelopeBox.classList.remove("hidden", "envelope-opened");
+            burnStage.classList.add("hidden");
+            burnStage.classList.remove("flex");
+            aftermathBox.classList.add("hidden");
+            aftermathBox.classList.remove("flex");
+        }
+
+        /* ====================================================================
+           10. ARTIST FINALE SPLASH INTERACTION ("ขอส่งต่อให้พี่ต้นน้ำ")
+           ==================================================================== */
+        function splashArtistColor(hex) {
+            playTone(["C5", "G5", "B5"]);
+            const area = document.getElementById("artist-canvas-area");
+            if (!area) return;
+
+            for (let i = 0; i < 14; i++) {
+                const dot = document.createElement("div");
+                const size = 14 + Math.random() * 28;
+                dot.style.position = "absolute";
+                dot.style.width = `${size}px`;
+                dot.style.height = `${size}px`;
+                dot.style.borderRadius = "9999px";
+                dot.style.backgroundColor = hex;
+                dot.style.left = `${20 + Math.random() * 60}%`;
+                dot.style.top = `${20 + Math.random() * 60}%`;
+                dot.style.pointerEvents = "none";
+                dot.style.opacity = "0.85";
+                dot.style.transform = "scale(0)";
+                dot.style.transition = "transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.9s ease";
+                area.appendChild(dot);
+
+                requestAnimationFrame(() => {
+                    dot.style.transform = `scale(${0.8 + Math.random() * 1.4})`;
+                });
+                setTimeout(() => {
+                    dot.style.opacity = "0";
+                }, 450);
+                setTimeout(() => dot.remove(), 1100);
+            }
+        }
+
+        /* ====================================================================
+           11. LIGHTBOX MODAL & OPTIONAL SANDBOX BULK IMAGE RE-LINKER
+           ==================================================================== */
+        function openPhotoModal(galleryIdx) {
+            const item = GALLERY_ITEMS[galleryIdx];
+            if (!item) return;
+            const modal = document.getElementById("photo-lightbox");
+            document.getElementById("lightbox-caption").textContent = item.title;
+            document.getElementById("lightbox-img").src = resolveImageSrc(item.key);
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            playTone(["G5", "B5"]);
+        }
+
+        function openCurrent3DProjectModal() {
+            const proj = PORTFOLIO_PROJECTS[activePortIndex];
+            if (!proj) return;
+            const modal = document.getElementById("photo-lightbox");
+            document.getElementById("lightbox-caption").textContent = `${proj.title} — ${proj.desc}`;
+            document.getElementById("lightbox-img").src = resolveImageSrc(proj.key);
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            playTone(["G5", "B5"]);
+        }
+
+        function closePhotoModal() {
+            const modal = document.getElementById("photo-lightbox");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        document.getElementById("open-local-loader").addEventListener("click", () => {
+            renderImageChecklist();
+            const m = document.getElementById("local-loader-modal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        });
+
+        function closeLocalLoader() {
+            const m = document.getElementById("local-loader-modal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        }
+
+        function processSelectedImageFiles(fileList) {
+            if (!fileList || fileList.length === 0) return;
+            let matchedCount = 0;
+
+            Array.from(fileList).forEach((file) => {
+                if (!file.type.startsWith("image/") && !/\.(jpg|jpeg|png|webp|gif)$/i.test(file.name)) return;
+                const url = URL.createObjectURL(file);
+                const norm = normalizeBaseName(file.name);
+                CUSTOM_IMAGE_URLS[norm] = url;
+                CUSTOM_IMAGE_URLS[file.name] = url;
+                matchedCount++;
+
+                // Update every <img> tag whose normalized data-img-key matches!
+                document.querySelectorAll("img[data-img-key]").forEach((img) => {
+                    const imgNorm = normalizeBaseName(img.getAttribute("data-img-key"));
+                    if (imgNorm === norm) {
+                        img.onerror = null;
+                        img.src = url;
+                    }
+                });
+            });
+
+            // Refresh 3D portfolio textures too
+            portScreens.forEach((holder, idx) => {
+                buildProjectTexture(idx, (tex) => {
+                    holder.userData.screenMesh.material.map = tex;
+                    holder.userData.screenMesh.material.needsUpdate = true;
+                });
+            });
+
+            renderImageChecklist();
+            document.getElementById("bulk-load-status").textContent = `✅ เชื่อมต่อรูปภาพสำเร็จ ${matchedCount} ไฟล์! กดปิดหน้าต่างนี้ได้เลย`;
+            playTone(["C5", "E5", "G5", "C6"]);
+        }
+
+        function handleBulkLocalImages(input) {
+            processSelectedImageFiles(input.files);
+        }
+
+        // Enable Drag & Drop on the image loader modal
+        const dropZone = document.getElementById("drop-zone-label");
+        if (dropZone) {
+            ["dragenter", "dragover"].forEach((evt) => {
+                dropZone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add("border-frost-300", "bg-maroon-800/80");
+                });
+            });
+            ["dragleave", "drop"].forEach((evt) => {
+                dropZone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove("border-frost-300", "bg-maroon-800/80");
+                });
+            });
+            dropZone.addEventListener("drop", (e) => {
+                if (e.dataTransfer && e.dataTransfer.files) {
+                    processSelectedImageFiles(e.dataTransfer.files);
+                }
+            });
+        }
+
+        function handleBulkLocalImages(input) {
+            if (!input.files || input.files.length === 0) return;
+            let count = 0;
+            Array.from(input.files).forEach((file) => {
+                const url = URL.createObjectURL(file);
+                CUSTOM_IMAGE_URLS[file.name] = url;
+                count++;
+                document.querySelectorAll(`img[data-img-key="${file.name}"]`).forEach((img) => {
+                    img.src = url;
+                });
+            });
+            // Refresh 3D portfolio textures too
+            portScreens.forEach((holder, idx) => {
+                buildProjectTexture(idx, (tex) => {
+                    holder.userData.screenMesh.material.map = tex;
+                    holder.userData.screenMesh.material.needsUpdate = true;
+                });
+            });
+            document.getElementById("bulk-load-status").textContent = `✅ เชื่อมต่อรูปภาพแล้ว ${count} ไฟล์!`;
+            playTone(["C5", "E5", "G5", "C6"]);
+        }
+
+        /* ====================================================================
+           12. UNIFIED 3D ANIMATION LOOP & WINDOW ONLOAD BOOTSTRAP
+           ==================================================================== */
+        function animateAll3DScenes() {
+            requestAnimationFrame(animateAll3DScenes);
+            const t = performance.now() * 0.001;
+
+            // 1. Update Hero 3D Portfolio Carousel
+            if (portRenderer && portScene && portCamera) {
+                if (!portDragging) {
+                    portTargetRotY += 0.0018;
+                }
+                portCurrentRotY += (portTargetRotY - portCurrentRotY) * 0.07;
+                if (portScene.userData.carousel) {
+                    portScene.userData.carousel.rotation.y = portCurrentRotY;
+                }
+                portScreens.forEach((holder, idx) => {
+                    holder.position.y = 0.15 + Math.sin(t * 1.6 + idx * 1.5) * 0.07;
+                });
+                portRenderer.render(portScene, portCamera);
+            }
+
+            // 2. Update IoT 3D Hardware Models
+            if (iotRenderer && iotScene && iotCamera) {
+                iotCurrentTheta += (iotTargetTheta - iotCurrentTheta) * 0.07;
+                iotCurrentPhi += (iotTargetPhi - iotCurrentPhi) * 0.07;
+                iotCurrentDist += (iotTargetDist - iotCurrentDist) * 0.07;
+                iotCurrentLook.lerp(iotTargetLook, 0.08);
+
+                iotCamera.position.x = iotCurrentLook.x + Math.sin(iotCurrentTheta) * Math.cos(iotCurrentPhi) * iotCurrentDist;
+                iotCamera.position.y = iotCurrentLook.y + Math.sin(iotCurrentPhi) * iotCurrentDist + 0.5;
+                iotCamera.position.z = iotCurrentLook.z + Math.cos(iotCurrentTheta) * Math.cos(iotCurrentPhi) * iotCurrentDist;
+                iotCamera.lookAt(iotCurrentLook);
+
+                if (pcbModel) pcbModel.rotation.y = Math.sin(t * 0.6) * 0.25;
+                if (arduinoModel) arduinoModel.position.y = 0.18 + Math.sin(t * 1.4) * 0.05;
+                if (robotModel && robotModel.userData.wheels) {
+                    robotModel.userData.wheels.forEach((w) => {
+                        w.rotation.z -= hardwarePoweredOn ? 0.06 : 0.01;
+                    });
+                }
+
+                iotRenderer.render(iotScene, iotCamera);
+            }
+        }
+
+        window.onload = function () {
+            attachImageFallbacks();
+            initSnowfall();
+            initCoffeeCursorAndScrollMotions();
+            initPortfolio3D();
+            initIot3DWorkbench();
+            drawClusterWheel();
+            initAutoTetris();
+            animateAll3DScenes();
+        };
+    </script>
+</body>
+</html>
